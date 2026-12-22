@@ -11,7 +11,7 @@ The input is a nonnegative submodular function on a finite ground set. The algor
 one batch of value queries. Its answer may be any subset, including a set outside that batch.
 
 * **Algorithm.** For every $\varepsilon>0$ there is an implementation with expected value
-  at least $(r-\varepsilon)\operatorname{OPT}$. The number of queries and the number of
+  at least $(r-\varepsilon){OPT}$. The number of queries and the number of
   real-arithmetic operations are polynomial in $n$ and $1/\varepsilon$.
 * **Hardness.** For every $\varepsilon>0$ there are $c>0$ and $N$ such that for each
   $n\ge N$, every algorithm with at most $\exp(cn)$ queries fails to guarantee
