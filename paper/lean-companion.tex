@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\input{header}
+\usepackage{fancyhdr}
+\usepackage{fancyvrb}
+\hypersetup{pdftitle={The one-round threshold in Lean 4. A companion to the formal proof}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small One-round submodular maximization}
+\fancyhead[R]{\small Lean 4 companion}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{15pt}
+\addtolength{\topmargin}{-15pt}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\leaf}[1]{\clearpage\section{#1}}
+\newcommand{\where}[1]{\par\vfill\hrule\smallskip{\small\raggedright\textbf{Source files}\quad #1\par}}
+\newcommand{\name}[1]{\textcolor{MidnightBlue}{\code{#1}}}
+\newenvironment{checkcode}{\VerbatimEnvironment\begin{Verbatim}[fontsize=\small,frame=lines,rulecolor=\color{MidnightBlue},framesep=6pt]}{\end{Verbatim}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE The One-Round Threshold in Lean 4\par}
+\smallskip
+{\large A companion to the formal proof\par}
+\vspace{.65em}
+\byline
+\end{center}
+
+\section{Reading the theorem}
+This is a guide to the formalization of \emph{\worktitle}. The paper gives the mathematical proof. Here we follow the declarations that connect the algorithm, its cost and the hard distribution. All names are relative to the namespace \name{OneRound} unless indicated otherwise.
+
+For every nonnegative submodular function on a finite ground set, a non-adaptive algorithm has one opportunity to query the value oracle. The supremum of the achievable expected approximation ratios with polynomially many queries is
+\[
+ r_* = 2(\sqrt{39}-6)=0.489995996796\ldots .
+\]
+The whole final proof in \name{Solution.lean} fits in six lines.
+\begin{checkcode}
+theorem tight_guarantee : TightGuarantee (2 * (Real.sqrt 39 - 6)) where
+  algorithm := Batch.efficient.arbitrary
+  polynomialQueries := Batch.achievable
+  hardness := Hardness.hardness
+  commonDistribution := Hardness.distributional
+  supremum := exact_threshold Batch.achievable Hardness.hardness
+\end{checkcode}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Field in \name{TightGuarantee} & Meaning at $r_*$ \\
+\midrule
+\name{algorithm} & For every real $\eps>0$, a one-round program guarantees $r_*-\eps$ with a polynomial budget for queries and real operations.\\[4pt]
+\name{polynomialQueries} & For integer $m>0$, ratio $r_*-1/m$ is achievable with at most $(n+m+2)^d$ queries for a single $d$.\\[4pt]
+\name{hardness} & For every fixed $\eps>0$, there is a $c>0$ such that achieving $r_*+\eps$ requires more than $\exp(cn)$ queries for all large $n$.\\[4pt]
+\name{commonDistribution} & For each permitted size and budget, one finite distribution of valid instances defeats all strategies.\\[4pt]
+\name{supremum} & $r_*$ is the least upper bound of all ratios attainable with a fixed polynomial query bound.\\
+\bottomrule
+\end{tabularx}
+
+The last field leaves open exact attainment. It combines the two directions without assuming the existence of an optimal one-round algorithm.
+\where{\code{OneRound/Challenge.lean}, \code{OneRound/Solution.lean} and \code{OneRound/Supremum.lean}.}
+
+\leaf{What the oracle model permits}
+For the ground set $X=\{0,\ldots,n-1\}$, a function $f:2^X\to\R$ is \name{Valid} if $f(S)\ge0$ for every $S$ and
+\[
+ f(T+i)-f(T)\le f(S+i)-f(S)
+ \qquad(S\subseteq T,\ i\notin T).
+\]
+Here $S+i=S\cup\{i\}$. The empty set may have positive value. No monotonicity assumption is used.
+
+\subsection*{Where the single round is enforced}
+For a finite index type $Q$, the data of a \name{Plan} are a query list $u:Q\to2^X$ and a decoder $D:\R^Q\to\mathrm{Law}(2^X)$. The query list has no argument for oracle answers. The decoder receives the whole reply vector and can put mass on any subset. An algorithm $A$ is a law on plans. For $p=(u,D)$, put $a_p(q)=f(u(q))$. The expected value is
+\[
+ \operatorname{value}(A,f)=\E_{p\sim A}\,\E_{S\sim D(a_p)} f(S).
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\tikzset{stage/.style={draw=MidnightBlue,rounded corners=2pt,minimum height=1.04cm,align=center,inner sep=5pt}}
+\node[stage] (a) at (0,0) {choose plan\\$(u,D)$};
+\node[stage] (b) at (3.20,0) {ask all sets\\$u(q)$};
+\node[stage,fill=MidnightBlue!6] (c) at (6.55,0) {receive vector\\$a_p$};
+\node[stage] (d) at (10,0) {draw output\\$S\sim D(a_p)$};
+\draw[->] (a)--(b);
+\draw[->] (b)--node[above,font=\footnotesize]{oracle}(c);
+\draw[->] (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+The definition \name{Guarantees} asks for $r f(T)\le \operatorname{value}(A,f)$ for every valid $f$ and every $T\subseteq X$. For $r\ge0$ this is equivalent to comparing with an optimum. The formulation also handles $\max f=0$ without division.
+
+\subsection*{Why the lower bound allows arbitrary decoding}
+A \name{Law} acts by expectation on real-valued tests. Its defining properties are preservation of constants, additivity, homogeneity and monotonicity. On a finite type, \name{Law.expand} writes this functional as a sum of point masses. The algorithm only uses finite draws. For the lower bound, \name{Law.commute} lets us exchange a finite average over inputs with the expectation over plans.
+
+There is another way to see the scope of the model. There are only finitely many query lists of a fixed length. Give these lists any distribution, and specify any conditional law of the output given the list and its vector of answers. The construction \name{fromBatch} implements precisely this description. Any private state that influences the output can be averaged conditionally on the chosen list.
+
+The lower bound ultimately uses only equality of entire answer vectors on a high-probability event. A decoder may react discontinuously even to a single real-valued reply.
+\where{Under \code{OneRound/}, see \code{Model.lean}, \code{Probability.lean}, \code{Rounding.lean}, \code{Adversary.lean} and \code{Hardness/Comparison.lean}.}
+
+\leaf{Following one element through the algorithm}
+Let $m=\lceil1/\eps\rceil$, $L=\sqrt{39}-6$, $t(z)=(1-L)/2+Lz$, and $J=100(n+1)^2m$. The program in \name{Batch.implementation} is definitionally equal, after taking its run, to the strategy in \name{Batch.algorithm}. The certificate of this identity is \name{Batch.implements}, whose proof is \code{rfl}.
+
+\paragraph{The queries.}
+At the $6J+1$ grid points $x=-1+a/(2J)$, sample $J^4$ independent sets of density $t(x)$. For each set $S$ and each $i$, query $S+i$, $S-i$ and both complements. The differences estimate the curves $g_i(x)=\partial_iF(t(x)\one)$ and $g_i^\dagger(x)=-g_i(1-x)$, where $F$ is the multilinear extension. The four-way index in \name{Batch.Query} counts repetitions. Its cardinality is exactly
+\[
+ 4nJ^4(6J+1)\le(n+m+2)^{45}.
+\]
+The exponent is a convenient bound. The sample sets are shared across elements.
+
+\paragraph{The two costs.}
+The Bellman table for each estimated curve gives a charge $U_j$ at each midpoint $z_j=(2j+1)/(2J)$. Each element must cover both possibilities, membership in an optimum and membership in its complement. The rule minimizes the larger of the two estimated average charges. A rule $(+,a)$ raises on the first $a$ pivots and stays elsewhere. Its reflection $(-,a)$ lowers on the last $a$ pivots.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=.94cm,y=.68cm]
+\foreach \i in {0,...,7}{
+\node at (\i,1.0) {$\i$};
+\draw[gray!65] (\i-.5,-1.5) rectangle (\i+.5,.5);
+}
+\node[left] at (-.75,1) {pivot index $j$};
+\node[left] at (-.75,0) {rule $(+,3)$};
+\node[left] at (-.75,-1) {rule $(-,3)$};
+\foreach \i in {0,1,2} {\fill[MidnightBlue!12] (\i-.48,-.48) rectangle (\i+.48,.48);\node[MidnightBlue] at (\i,0) {$+L$};}
+\foreach \i in {3,...,7} {\node at (\i,0) {$0$};}
+\foreach \i in {0,...,4} {\node at (\i,-1) {$0$};}
+\foreach \i in {5,6,7} {\fill[BrickRed!12] (\i-.48,-1.48) rectangle (\i+.48,-.52);\node[BrickRed] at (\i,-1) {$-L$};}
+\draw[black,thick] (1.5,-1.52) rectangle (2.5,.52);
+\end{tikzpicture}
+
+\small An eight-pivot illustration. Entries are changes to $t(z_j)$. If the common draw is $j=2$, an element using the first rule is raised, while an element using the second stays at the pivot.
+\end{center}
+
+\paragraph{The output.}
+A single draw selects $j$ for all elements. Conditioned on it and on the estimated curves, the output coins are independent. This order matters. The analysis compares the objective to an optimum at each shared pivot and only then averages over the pivots.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Step & Declarations \\
+\midrule
+Query and average & \name{Batch.ask}, \name{Batch.lookup}, \name{Batch.run}\\
+Backward recursion & \name{Grid.bellman}, \name{Grid.table}, \name{Grid.val}\\
+Score and select & \name{Grid.debit}, \name{Grid.bill}, \name{Grid.chooseRule}\\
+Output law & \name{vector}, \name{output}, \name{roundSet}\\
+\bottomrule
+\end{tabular}\end{center}
+\where{In \code{Algorithm/}, start with \code{Batch.lean}, \code{Recursion.lean}, \code{Rule.lean}, \code{Master.lean}, \code{Average.lean} and \code{Implementation.lean}.}
+
+\leaf{Where the approximation ratio enters}
+Write $M=f(O)$ for the value of an optimum, and $C=X\setminus O$. If the chosen rules are $b_i$, let $B(g_i,b_i)$ denote the average charge for $i\in O$ and $B(g_i^\dagger,b_i^\dagger)$ the average charge for $i\in C$. The proof has two logically separate tasks. First it relates charges to objective value, for \emph{any} rules. Then it finds rules that control the charges, using only marginal curves.
+
+\subsection*{A simultaneous comparison}
+In the paper's Proposition~3.1 the target inequality for fixed rules is
+\[
+ \E f(S)\ \ge\ 2LM-L\left(\sum_{i\in O} B(g_i,b_i)
+       +\sum_{i\in C} B(g_i^\dagger,b_i^\dagger)\right).
+\]
+The subtle point is that distinct elements can minimize their Bellman expressions at different lower grid points. At a fixed record, each element has an affine continuation on an interval ending at the next record. Their common interval starts at the largest lower threshold. At that endpoint one can remove one element and invoke induction on the pending set. At the other endpoint induction on the record applies. Concavity interpolates between them. These are \name{Valid.thresholds}, \name{Valid.record\_step} and \name{Valid.joint}.
+
+The two directions leave a diagonal coefficient
+\[
+ W(z)=t(z)(1-t(z))-L=L^2\big(1/12-(z-1/2)^2\big).
+\]
+Its average alone would be insufficient because the factor multiplying $W$ also varies. The reserve in \name{Valid.reserve\_move} lets us replace that factor by a fixed tail value on each side. Reflection and a nonnegative midpoint sum finish the comparison in \name{Valid.master} and \name{Valid.averaged}.
+
+\subsection*{A threshold for each element}
+The grid table with spacing $\Delta=1/(2J)$ is interpolated linearly and shifted down by $(K+20M)\Delta$, where $K=2nM$ bounds the Lipschitz constant. The shifted function satisfies a local slope bound, proved in \name{Grid.Curve.upper}. Applying the same lemma to the reflected curve supplies the opposite inequality. The integration argument is \name{Transport.transport}, the scalar comparison in Appendix A of the paper.
+
+Let $X_a,Y_a$ be the costs of the upward rule of length $a$, put $c=a/J$ and $e=(2K+40M)\Delta$. Then \name{Grid.Curve.weighted} gives
+\[
+ (1+c)X_a+(1-c)Y_a\le4e.
+\]
+After choosing the direction, start with $Y_0\le X_0$. At the first crossing the costs differ by at most $2M/J$, since just one pivot changes. If there is no crossing the final first cost is zero and the second is negative. Thus \name{Grid.Curve.crossing} and \name{Grid.exists\_rule} bound both charges by $2e+2M/J$.
+\where{\code{Algorithm/Joint.lean}, \code{Diagonal.lean}, \code{OneSide.lean}, \code{Master.lean}, \code{Envelope.lean}, \code{Game.lean}, \code{Rule.lean} and \code{Transport/Density.lean}.}
+
+\leaf{Auditing the error and the operation count}
+The expectation in the comparison on the preceding page is conditional on the sampling stage. The argument below removes that conditioning. It also indicates precisely what the polynomial budget covers.
+
+\subsection*{An error bound without a success event}
+Write $a_i$ for the sum of all absolute estimation errors for element $i$, over the $6J+1$ grid nodes and both directions. The maximum error in either array is at most $a_i$. Every Bellman step takes minima and convex combinations. Hence \name{Grid.val\_lip} propagates a uniform error without amplification, and \name{Grid.bill\_lip} bounds the change in an average cost by $2a_i$. Passing from the ideal minimizing rule to the estimated minimizer costs at most $4a_i$ in the true objective of the two-column problem.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Quantity & Upper bound & Lean declaration\\
+\midrule
+One estimate, mean absolute error & $M/J^2$ & \name{Batch.bias}\\
+One direction, sum of mean errors & $7M/J$ & \name{Batch.deviation\_bound}\\
+Both directions, selection penalty & $56M/J$ & \name{Batch.guarantee}\\
+Grid and selection error per element & $(4n+98)M/J$ & \name{Batch.tol\_eq}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The first row follows from the variance bound for $J^4$ independent trials. The second uses $6J+1\le7J$. The third multiplies by two directions and the stability factor four. The grid contributes $(4n+42)M/J$. Multiplying the last row by $Ln$ bounds the expected loss by $M/m\le\eps M$. The proof takes a maximum over the finite set of feasible subsets to obtain $M$. The program never requests its value.
+
+\subsection*{What the circuit proof counts}
+A wire is a real-valued function of the complete reply vector. A judgment \name{Circuit R w a} certifies that wire $w$ can be computed using at most $a$ operations from the inputs and the wires already in $R$. The \name{Circuit.share} rule charges for a wire and then adds it to the available registers. This avoids repeatedly expanding the same continuation in the table recurrence.
+
+The key link is \name{Batch.implementation\_cost}. For $T=J^4$ trials, $H=6J+1$ levels, $q=4nTH$ query slots and the explicit decoder bound $b=\text{\code{decodeSize}}(J)$, the charged work is
+\[
+ 8THn + q(n+1) + J + n(b+1).
+\]
+The four terms cover seed probabilities and draws, queries and their bits, pivot selection, and output probabilities and draws. The result \name{Batch.work\_poly} bounds this expression by a power of $n+m+2$. This is a real-arithmetic circuit bound. It assumes exact draws and does not bound the bit length of oracle answers.
+\where{\code{CostModel.lean} and \code{Algorithm/} files \code{Sampling.lean}, \code{Guarantee.lean}, \code{Circuits.lean}, \code{TableCost.lean}, \code{Tournament.lean}, \code{Implementation.lean} and \code{Polynomial.lean}.}
+
+\leaf{Reading the common hard distribution}
+In this section names are relative to \name{OneRound.Hardness}. Let $T$ contain the $K$ midpoints of $[-1,1]$ on an equal mesh. A type $i=(r,u,v)\in T^3$ has partner $p(i)=(r,v,u)$, visible label $\beta_i=L(r+u)$ and sign $s_i=1$ for $u>v$, $-1$ otherwise. The basic function on $[-1,1]^{T^3}$ is
+\[
+ \Phi(x)=1+\E_i[\beta_i x_i]-\E_i[x_{p(i)}x_i].
+\]
+For a visible vector $x_i=y(r,u)$ depending only on $r+u$, define $b(r)=\E_u y(r,u)$. The symmetry in $r,u$ and independence of $u,v$ give the decisive identity
+\[
+ \Phi(x)=1+L^2\E r^2-\E_r(b(r)-Lr)^2\le 1+L^2/3=:V.
+\]
+The hidden sign vector gives $\Phi(s)\ge H-3/K$ with $H=2+L/3$. Thus \name{sharp} is the identity $2LH=V$. The error from coincident grid points is retained explicitly. The orientation argument in \name{Labels.feasible} gives $\Phi\ge-56/K$ for vectors depending only on $(\beta_i,s_i)$.
+
+\paragraph{Why the true oracle is submodular.}
+Choose $K>56/\delta$. A cutoff on the variance of the coordinates hides the centered product near the diagonal. An added concave quadratic absorbs the derivative errors. The resulting function lies between $\Phi+\delta$ and $\Phi+5\delta$ on the cube. The lemma \name{mask\_dr} proves diminishing returns for every pair of nonnegative directions. Averaging the membership signs within fine labels maps the insertion of an element to a fixed nonnegative increment. Two distinct insertions can give the very same increment, which is why the directional statement matters.
+
+\paragraph{Why unqueried outputs are covered.}
+Each of $m=\lfloor n/D\rfloor$ columns, $D=K^3$, is permuted independently by an outer permutation $A$ and a label-preserving inner permutation $P$. For fixed $P$ and a fixed query, \name{query\_bound} shows that the true reply agrees exactly with a simulation depending only on $A$, except with probability at most $\gamma=2D\exp(-d^2m/16)$. Here $d>0$ is a fixed tolerance determined by the cutoff.
+
+Conversely, for fixed $A$ the simulated output is independent of $P$. The bound \name{fixed\_output} therefore applies to that output, even if it was never queried. Averaging and taking a union bound over the $q$ queries gives
+\[
+ \E f(S_{\rm alg}) \le V+6\delta+8(1+q)\gamma .
+\]
+With $\delta=\min(1,\eps/12)$ and $q\le\exp(d^2 n/(64D))$, this is strictly below $(r_*+\eps)H$ for all sufficiently large $n$. Each realization has a witness of value at least $H$. The order of the quantifiers in \name{distributional} puts the hard distribution before the strategy.
+\where{In \code{Hardness/}, see \code{Gadgets.lean}, \code{Mask.lean}, \code{Oracle.lean}, \code{Transcript.lean}, \code{Output.lean}, \code{Comparison.lean}, \code{Exponential.lean} and \code{LowerBound.lean}.}
+
+\leaf{Reproducing the check}
+The public entry point is \name{OneRound.lean}. The project pins Lean and Mathlib to \code{v4.30.0-rc1}. From the project root, with elan installed, run
+\begin{checkcode}
+scripts/get-cache.sh
+scripts/check.sh
+\end{checkcode}
+The first command downloads the Mathlib cache. The second builds the project, checks the type of each field, audits the axioms of the combined theorem and replays the project modules with Lean's \code{leanchecker}. It is also possible to inspect the theorem after a build by placing the following lines in a Lean file.
+\begin{checkcode}
+import OneRound
+open OneRound
+
+#check tight_guarantee.algorithm
+#check tight_guarantee.hardness
+#check tight_guarantee.commonDistribution
+#check tight_guarantee.supremum
+#print axioms OneRound.tight_guarantee
+\end{checkcode}
+The axiom check reports \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Every lemma about the algorithm and hard family is proved in the project.
+
+\subsection*{How the proof evolved}
+The early research note \emph{One-round unconstrained submodular maximization} used stopping times and a weak-closure identity for measures. The Lean proof uses a finite induction and proves the required scalar inequality directly. The algorithm chooses a deterministic threshold per element after sampling. The hard family starts from finite triples and controls ties within the proof. These changes preserve the sharp constant and both sides of the approximation theorem.
+
+\section*{Statement of AI Use}
+The paper accompanying this guide was automatically generated using GPT-6.3 Asta in response to the prompt
+\begin{quote}
+``Give tight bounds for the problem in the attached paper''
+\end{quote}
+The attached paper was our manuscript \emph{\originaltitle}. The Lean development and this companion were also generated with AI assistance.
+\where{\code{scripts/Check.lean}, \code{scripts/check.sh}, \code{lean-toolchain}, \code{lake-manifest.json} and \code{DIFFERENCES.md}.}
+\end{document}

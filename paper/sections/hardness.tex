@@ -1,0 +1,370 @@
+\section{The query lower bound}\label{sec:hardness}
+
+We prove the lower bound in Theorem~\ref{thm:main} by giving a finite
+distribution of functions. Each function has a set of value at least
+$H$, whereas a non-adaptive algorithm can obtain expected value at most
+$V+o(1)$ as we refine the construction. The two quantities are
+\begin{equation}\label{eq:lb-ratio}
+   H=2+\frac L3,\qquad V=1+\frac{L^2}{3},\qquad
+   V=2L H.
+\end{equation}
+The last equality is precisely $L^2+12L-3=0$.
+
+The starting point is a quadratic function on a cube. Its coordinates
+have visible labels and hidden signs. The labels alone suffice to
+describe the linear term. The quadratic term rewards separating
+coordinates of opposite signs, and this is where the gap arises.
+There is a difficulty with using the quadratic function directly.
+Singleton and pair queries, together with the empty set, would recover
+every coefficient of a quadratic set function. We therefore change the
+objective near the diagonal so that the answers to a prescribed batch
+of queries agree \emph{exactly}, with high probability, with answers
+computed from the visible labels alone. The output may be
+an arbitrary function of all these answers.
+
+\subsection{A finite family of paired labels}
+
+Fix a positive integer $K$. Let $T$ consist of the $K$ midpoints of the
+equal subintervals of $[-1,1]$, and write $I=T^3$ and $D=|I|=K^3$.
+A uniform type $i=(r,u,v)\in I$ has three independent coordinates. Its
+partner, visible label and hidden sign are
+\[
+ p(i)=(r,v,u),\qquad \beta_i=L(r+u),\qquad
+ s_i=\begin{cases}1&\text{if }v<u,\\ -1&\text{otherwise.}\end{cases}
+\]
+Call a vector \emph{visible} if $x_i$ depends only on $\beta_i$ and
+\emph{fine} if $x_i$ depends only on $(\beta_i,s_i)$. Thus every visible
+vector is fine. Write $\bar x=\E_i x_i$, with the expectation uniform
+on $I$, and consider
+\begin{equation}\label{eq:lb-base}
+ \Phi(x)=1+\E_i[\beta_i x_i]-\E_i[x_{p(i)}x_i],
+ \qquad x\in[-1,1]^I.
+\end{equation}
+The two labels in a pair share the summand $r$. This dependence will
+let us complete a square in the bound for visible vectors.
+
+\begin{lemma}\label{lem:lb-pair}
+Every visible vector in the cube satisfies $\Phi(x)\le V$, and the sign
+vector satisfies $\Phi(s)\ge H-3/K$. Moreover, $\Phi(x)\ge-56/K$ for every
+fine vector in the cube.
+\end{lemma}
+
+\begin{proof}
+The uniform variable $r$ has mean zero and second moment
+$(1-K^{-2})/3$, by summing the squares of the midpoints
+$(2j+1)/K-1$ for $0\le j<K$. For a visible vector let $x_i=y(r,u)$
+and $m(r)=\E_u y(r,u)$. We have $y(r,u)=y(u,r)$, so the two terms of
+$\E_i[(r+u)x_i]$ are equal. Conditional on $r$, the two entries
+$y(r,u)$ and $y(r,v)$ are independent. Hence
+\begin{align*}
+ \Phi(x)
+ &=1+\E_r[2Lr m(r)-m(r)^2]\\
+ &=1+L^2\E_r[r^2]-\E_r[(m(r)-Lr)^2]\le V.
+\end{align*}
+For the sign vector, $s_{p(i)}s_i$ equals $-1$ except on the event
+$u=v$, of probability $1/K$. Also $\E_v s_i=u-1/K$, by counting the
+midpoints below $u$. Consequently
+\[
+ \Phi(s)=2-\frac2K+\frac L3(1-K^{-2})\ge H-\frac3K.
+\]
+
+It remains to prove the lower bound on fine vectors. We first
+construct an antisymmetric weight $\sigma_i$ that makes the expression
+in~\eqref{eq:lb-base} nonnegative when $\beta_i$ is replaced by $L\sigma_i$.
+We then check that its linear term agrees with the desired one on
+fine vectors up to the error from discretization.
+
+For $v<u$, put
+\[
+ \sigma(r,u,v)=
+ \begin{cases}
+ r+3u-4v-2 & r<v,\\
+ 5(u-v)-2 & v\le r\le u,\\
+ -r+4u-3v-2 & u<r .
+ \end{cases}
+\]
+Extend by $\sigma_{p(i)}=-\sigma_i$, taking $\sigma_i=0$ when $u=v$.
+In the first and last cases the expression before subtracting $2$
+lies between $-2$ and $6$, by writing it as $3(u-v)$ plus $r-v$
+or $u-r$. In the middle case $0\le 5(u-v)\le10$.
+Thus $|\sigma_i|\le8$ and $|\alpha_i|\le1$ for
+$\alpha_i=L\sigma_i/2$, since $L<1/4$. For $a,b\in[-1,1]$,
+\[
+ 1+\alpha_i(a-b)-ab
+ =\frac{1+\alpha_i}{2}(1+a)(1-b)
+  +\frac{1-\alpha_i}{2}(1-a)(1+b)\ge0.
+\]
+Substitute $a=x_i$, $b=x_{p(i)}$ and average over $i$. Antisymmetry gives
+\begin{equation}\label{eq:lb-oriented}
+ 1+L\E_i[\sigma_i x_i]-\E_i[x_{p(i)}x_i]\ge0.
+\end{equation}
+
+To evaluate the linear term, introduce
+$\ell(r,u,v)=r+3u-4v-2s_i$. Suppose $u=(2j+1)/K-1$. On the two
+ranges $v<u$ and $v\ge u$, the averages of $v$ are $j/K-1$ and
+$j/K$, respectively, whenever the range is nonempty. In either
+range the average of $\ell$ is $r+u+2/K$. A fine vector is constant
+on each range for fixed $r,u$, whence
+\begin{equation}\label{eq:lb-row}
+ \E_i[\ell_i x_i]=\E_i[(r+u)x_i]+(2/K)\bar x.
+\end{equation}
+
+We claim that $(\ell_i-\sigma_i)x_i$ cancels with the corresponding
+term at $(u,r,v)$ when the three entries are distinct. To check this,
+write $e=\ell-\sigma$ and assume $r<u$ by symmetry. Direct substitution
+gives
+\[
+\begin{array}{c|rr}
+ &e(r,u,v)&e(u,r,v)\\ \hline
+ v<r<u & r-2u+v & 2u-r-v\\
+ r<v<u & 0 & 0\\
+ r<u<v & 2r-u-v & u-2r+v
+\end{array}
+\]
+In the two nonzero rows the swap preserves both the label and the
+sign. It therefore preserves the entry of $x$. The probability of a
+tie among the three coordinates is at most $3/K$. Since
+$|\ell_i|\le10$ and $|\sigma_i|\le8$, we obtain
+$|\E_i[(\ell_i-\sigma_i)x_i]|\le54/K$.
+Combining this estimate with~\eqref{eq:lb-row} and
+\eqref{eq:lb-oriented} gives $\Phi(x)\ge-56L/K\ge-56/K$.
+\end{proof}
+
+\subsection{Making the hidden term vanish near the diagonal}
+
+Fix a parameter $0<\delta\le1$, and take $K>56/\delta$. Our goal is
+to mask the correlation of the two partners whenever the entries of
+$x$ are close to one another. For $q$ equal to $p$ or the identity,
+write
+\[
+ C_q(x,y)=\E_i[x_{q(i)}y_i]-\bar x\bar y,\qquad
+ C=C_{\mathrm{id}},\qquad R(x)=C(x,x).
+\]
+Both bilinear forms are symmetric, since $p$ is an involution.
+Thus $R(x)$ is the variance of the entries and
+$|C_p(x,x)|\le R(x)$ by Cauchy--Schwarz applied to the centered vectors.
+In particular the part of $\Phi$ that depends on the pairing is already
+small when $R(x)$ is small.
+
+\begin{lemma}\label{lem:lb-mask}
+There is a twice continuously differentiable function
+$\widehat{\Phi}\colon\R^I\to\R$ and a constant $a>0$ with the following
+properties.
+\begin{enumerate}
+\item On the cube, $\Phi(x)+\delta\le\widehat{\Phi}(x)\le \Phi(x)+5\delta$.
+\item Whenever $R(x)\le a$, we have $\widehat{\Phi}(x)=G(x)$, where
+\[
+ G(x)=1+\E_i[\beta_i x_i]-\bar x^2+\delta(4-\bar x^2).
+\]
+\item For any $x\in\R^I$ and any two nonnegative vectors $y,z$,
+\[
+ \widehat{\Phi}(x+z+y)-\widehat{\Phi}(x+z)
+ \le \widehat{\Phi}(x+y)-\widehat{\Phi}(x).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $\eta=\delta/(7D)$. We use a smooth cutoff $\psi$ taking values
+in $[0,1]$, zero for $t\le a$, one for $t\ge\delta$, and satisfying
+\begin{equation}\label{eq:lb-cutoff}
+ |t\psi'(t)|\le\eta,\qquad |t^2\psi''(t)|\le\eta .
+\end{equation}
+To construct it, let $\theta$ be a smooth transition from zero to one
+on $[1,2]$, constant outside this interval. For example, take
+$\theta(t)=w(t-1)/(w(t-1)+w(2-t))$, where $w(s)=e^{-1/s}$ for
+$s>0$ and $w(s)=0$ otherwise. For a sufficiently large integer $N_0$ set
+\[
+ \psi(t)=\frac{1}{N_0}\sum_{j=0}^{N_0-1}
+         \theta\left(\frac{2\cdot3^jt}{\delta}\right),
+ \qquad a=\frac{\delta}{2\cdot3^{N_0-1}} .
+\]
+The transition intervals are disjoint. The scaled derivatives of each
+summand are bounded by the same constant, namely the maximum of
+$|s\theta'(s)|+|s^2\theta''(s)|$ on $[1,2]$. At most one summand
+contributes at any $t$, which proves~\eqref{eq:lb-cutoff} upon division
+by $N_0$.
+
+Define the masked function by
+\[
+ \widehat{\Phi}(x)=G(x)-\psi(R(x))C_p(x,x).
+\]
+This proves the second property. When $\psi(R(x))\ne1$,
+$|C_p(x,x)|\le R(x)\le\delta$. On the cube the difference from $\Phi(x)$
+is $\delta(4-\bar x^2)+(1-\psi(R(x)))C_p(x,x)$, proving the first
+property.
+
+To verify the third property, fix $y,z\ge0$ and abbreviate $R=R(x)$.
+For either choice of $q$ we have
+\[
+ |C_q(x,y)|\le\sqrt{DR}\,\bar y,\qquad
+ |C_q(y,z)|\le D\bar y\bar z .
+\]
+Indeed, $|x_i-\bar x|\le\sqrt{DR}$ for every $i$, and
+$0\le y_i\le D\bar y$. Write $\partial_y$ for the derivative in
+direction $y$, and evaluate $\psi$ and its derivatives at $R$. The
+product rule gives
+\begin{align*}
+ \partial_z\partial_y\widehat{\Phi}(x)
+ &= -2(1+\delta-\psi)\bar y\bar z
+    -2\psi\,\E_i[y_{p(i)}z_i]\\
+ &\quad -4\psi''C(x,y)C(x,z)C_p(x,x)
+         -2\psi'C(y,z)C_p(x,x)\\
+ &\quad -4\psi'\big(C(x,y)C_p(x,z)+C(x,z)C_p(x,y)\big).
+\end{align*}
+The first line is at most $-2\delta\bar y\bar z$. The terms containing
+derivatives of $\psi$ have absolute values summing to at most
+$(4+2+4+4)\eta D\bar y\bar z$ by~\eqref{eq:lb-cutoff} and the bounds
+above. The mixed derivative is therefore nonpositive. Integrating over
+$x+sy+tz$, $0\le s,t\le1$, gives the asserted inequality.
+\end{proof}
+
+\subsection{A random submodular function}
+
+We now use the $D$ types as positions in a column. Let $n\ge D$ and
+$m=\lfloor n/D\rfloor$. Identify $mD$ elements of $X$ with the pairs
+$(j,i)$ for $1\le j\le m$ and $i\in I$. The remaining elements have
+zero marginal value. Independently for each $j$, choose two independent
+permutations
+\begin{itemize}
+\item $A_j$, uniform over all permutations of $I$, and
+\item $P_j$, uniform over all permutations of $I$ preserving $\beta$.
+\end{itemize}
+In column $j$ the element assigned type $i$ is
+$(j,A_j(P_j(i)))$. One may think of $A_j$ as deciding the locations of
+the visible classes. The second permutation assigns the types within
+each class.
+
+For a set $S\subseteq X$, let $\xi_S(e)$ be $1$ for $e\in S$ and
+$-1$ otherwise. Define
+\[
+ w_{ji}(S)=\xi_S((j,A_j(i))),\qquad
+ x_i(S)=\frac1m\sum_{j=1}^m w_{j,P_j(i)}(S).
+\]
+Let $\Pi$ average a vector within each class of equal $(\beta_i,s_i)$,
+replacing every entry by its class average. Our oracle is
+\begin{equation}\label{eq:lb-oracle}
+   f_{A,P}(S)=\widehat{\Phi}(\Pi x(S)).
+\end{equation}
+
+\begin{lemma}\label{lem:lb-valid}
+Every realization of~\eqref{eq:lb-oracle} is a nonnegative submodular
+function, bounded above by $8$, with a set of value at least $H$.
+\end{lemma}
+
+\begin{proof}
+The vector $\Pi x(S)$ is fine and belongs to the cube.
+Lemmas~\ref{lem:lb-pair} and~\ref{lem:lb-mask} give the lower bound
+$-56/K+\delta\ge0$. Also $|\beta_i|\le2L\le1$, so $\Phi\le3$ on the cube and
+$\widehat{\Phi}\le3+5\delta\le8$ there.
+
+For $S\subseteq T'\subseteq X$, the difference $\Pi x(T')-\Pi x(S)$ is
+nonnegative. Adding $e\notin T'$ to either set increases its vector
+by the same nonnegative vector, since averaging is linear. The last
+part of Lemma~\ref{lem:lb-mask} gives diminishing returns. In particular
+this argument handles distinct elements whose increments are identical.
+
+Take all elements assigned a type $i$ with $s_i=1$. The vector of this
+set is $s$, which $\Pi$ fixes. Its value is at least
+$H-3/K+\delta\ge H$.
+\end{proof}
+
+\subsection{What can be inferred from one batch?}
+
+The two sources of randomness serve different purposes. Over $A$,
+each fixed query is likely to have small variance across its types.
+This lets us simulate its answer without knowing $P$. Over $P$, any
+output chosen using only this simulation is likely to be close to a
+visible vector. We give the two estimates separately.
+
+Fix $0<d\le1$ with $4d^2\le a$ and $3d\le\delta$. Put
+\[
+  \rho=\frac{d^2}{16},\qquad \gamma=2D\exp(-\rho m).
+\]
+We use the following elementary tail estimate. For independent
+$Y_1,\dots,Y_m\in[-1,1]$,
+\begin{equation}\label{eq:lb-tail}
+ \Pr\left[\left|\frac1m\sum_{j=1}^m(Y_j-\E Y_j)\right|>d\right]
+ \le 2\exp(-\rho m).
+\end{equation}
+Indeed, for $|t|\le1/2$, the inequality $e^z\le1+z+z^2$ for
+$|z|\le1$ gives
+$\E\exp(t(Y_j-\E Y_j))\le 1+4t^2\le e^{4t^2}$.
+Multiplying the bounds, applying Markov's inequality with $t=d/8$,
+and repeating for $-Y_j$ proves~\eqref{eq:lb-tail}.
+A union bound over the $D$ coordinates costs a factor of $D$,
+regardless of dependence within each column.
+
+\paragraph{The answers.}
+Define the simulated response to $S$ by
+\[
+ g_A(S)=G\left(\frac1m\sum_{j=1}^m w_j(S)\right),
+ \qquad w_j(S)=(w_{ji}(S))_{i\in I}.
+\]
+It satisfies $g_A(S)=G(\Pi x(S))$ for \emph{every} $A,P,S$.
+Indeed, $G$ depends only on the two averages $\bar x$ and
+$\E_i[\beta_i x_i]$. Both averages are preserved by $\Pi$ and by a
+label-preserving permutation in each summand.
+
+Fix $P$ and $S$. Over $A$, the $m$ summands of $x_i(S)$ are
+independent for each $i$. Their means are the column averages of
+$\xi_S$, and thus $\E_A x_i(S)$ is a constant $\mu$ independent of
+$i$. By~\eqref{eq:lb-tail}, except with probability $\gamma$,
+every entry of $x(S)$ lies within $d$ of $\mu$. The same holds for
+$\Pi x(S)$ and its mean, so $R(\Pi x(S))\le4d^2\le a$. By
+Lemma~\ref{lem:lb-mask} we have proved
+\begin{equation}\label{eq:lb-query}
+  \Pr_A[f_{A,P}(S)\ne g_A(S)]\le\gamma.
+\end{equation}
+
+\paragraph{The output.}
+Now fix $A$ and $S$ and take expectation over $P$. The mean vector
+$y=\E_P x(S)$ is visible. Indeed, $P_j(i)$ is uniform in the visible
+class of $i$, so all members of a class have the same expected entry.
+By~\eqref{eq:lb-tail}, except with probability $\gamma$,
+$\|x(S)-y\|_\infty\le d$. Since $\Pi y=y$ and averaging is a contraction
+in the maximum norm, $\|\Pi x(S)-y\|_\infty\le d$ as well.
+On the cube, a change of at most $d$ per coordinate changes the
+linear term of $\Phi$ by at most $d$ and the product term by at most $2d$.
+Consequently on this event,
+\[
+ f_{A,P}(S)\le \Phi(y)+3d+5\delta\le V+6\delta .
+\]
+Using the uniform upper bound of Lemma~\ref{lem:lb-valid} on the
+exceptional event yields
+\begin{equation}\label{eq:lb-output}
+  \E_P f_{A,P}(S)\le V+6\delta+8\gamma .
+\end{equation}
+
+\paragraph{Putting the two estimates together.}
+Fix the pre-query randomness of an algorithm making $q$ queries. The
+batch is now fixed, while the decoder may still be randomized. Let
+$S_{\rm sim}$ be the output after answering the batch using $g_A$.
+For fixed $A$ this output law is independent of $P$, so
+\eqref{eq:lb-output} applies after averaging over $S_{\rm sim}$.
+By~\eqref{eq:lb-query} and a union bound, the simulated and actual
+answer vectors disagree with probability at most $q\gamma$. On
+agreement the two conditional output laws coincide. On disagreement
+the difference in their expected values on the true function is at
+most $8$. Hence the actual output $S_{\rm alg}$ satisfies
+\begin{equation}\label{eq:lb-final}
+  \E f_{A,P}(S_{\rm alg})\le V+6\delta+8(1+q)\gamma .
+\end{equation}
+The same bound holds after averaging over the pre-query randomness.
+The argument applies even when the algorithm never queries its output.
+
+\paragraph{Choice of parameters.}
+Given $\eps>0$, choose $\delta=\min\{1,\eps/12\}$, then $K$, the
+cutoff and $d$ as above. All of these choices are independent of $n$.
+Let $c=\rho/(4D)>0$. For $n\ge D$ we have $m\ge n/(2D)$.
+If $q\le\exp(cn)$, then
+\[
+  8(1+q)\gamma\le32D\exp(-cn)\le\eps/2
+\]
+for all sufficiently large $n$. By~\eqref{eq:lb-final} and
+\eqref{eq:lb-ratio} the expected value is at most
+$V+\eps<(r_*+\eps)H$, since $H\ge2$. Every realization has a set of
+value at least $H$. An algorithm achieving ratio $r_*+\eps$ on every
+realization would contradict this strict inequality upon averaging.
+The same distribution works for all algorithms of the indicated
+budget, proving the lower bound.

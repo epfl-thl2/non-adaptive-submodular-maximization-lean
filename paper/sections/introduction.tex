@@ -1,0 +1,51 @@
+\begin{abstract}
+We determine the best expected approximation ratio for maximizing a nonnegative submodular function when all value queries must be asked in one round. The supremum over randomized polynomial-query algorithms is $2(\sqrt{39}-6)=0.4899959967\ldots$. For every $\eps>0$, we give a non-adaptive algorithm within $\eps$ of this ratio using $\poly(n,1/\eps)$ queries and arithmetic operations. It estimates one marginal curve per element and uses a common random pivot to round the resulting threshold rules. Any fixed improvement over the ratio requires exponentially many queries, even if the algorithm may return an arbitrary unqueried set. The lower bound uses smoothed quadratic functions in which the answers reveal one label per element while concealing a second label. Both bounds have been formalized in Lean.
+\end{abstract}
+
+\input{sections/disclosure}
+
+\section{Introduction}
+Suppose we can ask for the values of a set function at any polynomial number of sets, but must write down all our questions before seeing a single answer. Which sets should we ask about? For a directed cut, singleton and pair queries recover all the coefficients of the cut polynomial. With unrestricted computation we can then find an optimum cut. For a general submodular function, even the choice of what to learn from a single batch is less clear.
+
+We consider a nonnegative submodular function $f:2^X\to\R_{\ge 0}$ on a ground set of size $n$. We seek a set of maximum value, with no constraint on its size. Write $\OPT=\max_{S\subseteq X}f(S)$. With adaptive queries the best possible approximation ratio is $1/2$. The randomized double greedy algorithm of Buchbinder, Feldman, Naor and Schwartz~\cite{BFNS} attains this ratio, matching the value-oracle lower bound of Feige, Mirrokni and Vondr\'ak~\cite{FMV}. The algorithm makes its decisions one element at a time. A decision about one element changes the sets used to evaluate the next one.
+
+One can parallelize much of this computation. In the adaptive model of Balkanski and Singer~\cite{BS}, all queries in a round are fixed before the replies for that round arrive. Chen, Feldman and Karbasi~\cite{CFK} and, independently, Ene, Nguyen and Vladu~\cite{ENV} achieve a $(1/2-\eps)$-approximation in a number of rounds depending only on $\eps$. How much do we lose if we are allowed just one round?
+
+A uniformly random subset already gives a $1/4$-approximation without any queries~\cite{FMV}. A simple rule of Iyer, Jegelka and Bilmes~\cite{IJB} queries the prefixes of a random permutation and returns the elements whose arrival increased the value. Crucially, the returned set need not be a prefix. Our earlier manuscript~\cite{GGPS} and independent work of Hajiaghayi~\cite{Haj} give a $\sqrt 2-1$ guarantee for this rule. We also showed in~\cite{GGPS} that no one-round algorithm with polynomially many queries can guarantee more than $0.4955$. Here we close the gap. The exact answer is
+\[
+ 2(\sqrt{39}-6)=0.4899959967\ldots\,.
+\]
+Thus the price of restricting the algorithm to one round is just over one percentage point of the optimum, even when the algorithm has unlimited time to process all the answers.
+
+\subsection{Our Results}
+\begin{theorem}\label{thm:main}
+Let $r_*=2(\sqrt{39}-6)$. The supremum of the expected approximation ratios of randomized polynomial-query non-adaptive algorithms for unconstrained nonnegative submodular maximization is $r_*$. More precisely,
+\begin{enumerate}[label=\textnormal{(\roman*)},topsep=3pt]
+\item For every $\eps>0$ there is a one-round algorithm using $\poly(n,1/\eps)$ queries and arithmetic operations whose output $S$ satisfies $\E[f(S)]\ge (r_*-\eps)\OPT$.
+\item For every $\eps>0$ there are $c>0$ and $n_0$ such that for all $n\ge n_0$ no one-round algorithm making at most $\exp(cn)$ queries guarantees $(r_*+\eps)\OPT$ in expectation. This holds with unrestricted postprocessing.
+\end{enumerate}
+\end{theorem}
+
+We count exact real arithmetic and comparisons, and allow Bernoulli draws with specified probabilities and a uniform choice from a finite list. The algorithm uses a single fixed algebraic constant. The lower bound applies to randomized query lists and randomized output rules. In both parts the output can be any subset of $X$.
+
+\subsection{Overview of the Approach}
+\paragraph{What to learn.}
+Generate a random permutation by sorting independent uniform arrival times on $[0,1]$. Conditioned on the arrival time of an element, each other element is independently present in the preceding prefix with the same probability. This suggests recording more than the sign of one marginal. For each element $i$ we estimate its expected marginal as a function of this common probability. All these experiments can be run in parallel. The difficulty is that the marginal we actually care about depends on decisions made for \emph{other} elements. Our estimates only describe sets in which all those elements have the same inclusion probability.
+
+\paragraph{Two possible roles for an element.}
+Fix an optimal set $O$. We first choose a common pivot $t$. We then raise the inclusion probability of some elements by $L=\sqrt{39}-6$, lower others by $L$, and leave the remaining probabilities at $t$. Consider the loss from failing to raise an element of $O$. We bound that loss by using several points of its marginal curve, with the weights determined by a backward recursion. The analogous comparison for an element outside $O$ uses the complement function. Thus each element faces two possible costs. We must choose one rule for it without knowing which cost will be charged.
+
+The key is to couple the choices \emph{across pivot values}. Raise an element only on an initial segment of pivots, or lower it only on a final segment. As a threshold moves by one grid cell, each of the two average costs changes by very little. A scalar integral inequality controls a weighted average of the two costs at every threshold. At their first crossing this suffices to control both costs individually. The algorithm searches the short list of rules directly.
+
+\paragraph{What a batch can miss.}
+Our lower bound builds on the smoothing method of Vondr\'ak~\cite{Vondrak} and the visible and hidden partitions of~\cite{GGPS}. A type has a visible real label and a hidden bit. Two paired types have labels proportional to $R+U$ and $R+V$, respectively, where $R,U,V$ are independent and uniform on a finite grid. The shared variable $R$ lets us bound the value of every assignment based on visible labels by completing a square. The hidden bit tells which of the two labels is larger. We construct a smooth objective for which a whole batch sees only visible information with high probability. We also control the value of the set output after seeing those answers.
+
+\paragraph{Why this constant?}
+In the algorithm the pivot is centered at $1/2$ and ranges over an interval of length $L$. To cancel the average of the diagonal term we want
+\[
+ \int_0^1\left[\left(\tfrac12+L(z-\tfrac12)\right)
+ \left(\tfrac12-L(z-\tfrac12)\right)-L\right]\,dz
+ =\tfrac14-\tfrac{L^2}{12}-L=0.
+\]
+On the lower-bound side the limiting ratio between the visible upper bound and the hidden witness is $(1+L^2/3)/(2+L/3)$. Setting this equal to $2L$ gives precisely the same equation. What remains is to make both comparisons hold for arbitrary marginal curves and arbitrary output rules.
+

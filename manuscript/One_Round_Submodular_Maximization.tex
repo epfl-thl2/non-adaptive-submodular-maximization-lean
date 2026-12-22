@@ -1,0 +1,955 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor,fancyhdr}
+\definecolor{deep}{HTML}{143450}
+\definecolor{accent}{HTML}{106965}
+\usepackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent,
+pdftitle={One-round unconstrained submodular maximization}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{deep}One-round submodular maximization}
+\fancyhead[R]{\small\color{deep}Research note}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\color{accent}\small\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{3mm}
+{\color{deep}\LARGE\bfseries One-round unconstrained submodular maximization\par}
+\vspace{2mm}
+{\color{accent}\hrule height 1pt}\vspace{2mm}
+We study the one-batch value-oracle model of the manuscript
+\emph{Non-adaptive Unconstrained Submodular Function Maximization}. The input
+is any nonnegative submodular function $f$ on subsets of a ground set $X$ of size $n$. The output may
+be a set whose value has never been queried. The manuscript gives the
+interval $[\sqrt2-1,0.4955]$. The following result closes this gap.
+
+\begin{theorem}\label{thm:main}
+The supremum of the expected approximation ratios of randomized polynomial-query
+non-adaptive algorithms is
+\[
+ \color{deep}\boxed{\displaystyle 2(\sqrt{39}-6)=0.48999599679\ldots .}
+\]
+For every $\varepsilon>0$ there is a one-round algorithm with approximation
+ratio $2(\sqrt{39}-6)-\varepsilon$ using $\operatorname{poly}(n,1/\varepsilon)$
+queries and arithmetic operations. For every fixed $\varepsilon>0$, achieving
+$2(\sqrt{39}-6)+\varepsilon$ requires $\exp(\Omega_\varepsilon(n))$ queries
+in the worst case, even with unrestricted postprocessing.
+\end{theorem}
+
+\paragraph{Proof overview.}
+The algorithm samples marginal values at random subsets of several
+densities. It draws a shared pivot and assigns one of three inclusion
+probabilities to each element by solving a two-column game. The two columns
+correspond to whether an optimum contains the element. A stopped martingale
+lets us compare the algorithm with the optimum using only the marginal curves
+that one round reveals. The core identity is Theorem~\ref{thm:transport}.
+It balances two averages of the same curve, even when the curve is nonlinear.
+
+Section~\ref{sec:rule} derives the guarantee from the identity.
+Section~\ref{sec:direct} gives a finite algorithm. Section~\ref{sec:transportproof}
+proves the identity. Section~\ref{sec:hard} constructs the matching hard
+instances by smoothing a family of directed cuts. The smoothing step
+uses the principle of Lemma 9 in that manuscript.
+
+\section{Three probabilities and one shared pivot}\label{sec:rule}
+
+Write $F(x)=\mathbb E f(R_x)$ for the multilinear extension, with elements
+sampled independently at probabilities $x_i$. Let $O$ be an optimum,
+$C=X\setminus O$, $M=f(O)>0$, and define
+\[
+ P(t)=F(t\one),\qquad g_i(t)=\partial_i F(t\one),\qquad
+ L=\sqrt{39}-6,\quad a=(1-L)/2.
+\]
+All Hessian entries of $F$ are nonpositive by submodularity and multilinearity.
+Thus $F$ has diminishing returns, abbreviated DR, and is concave on every
+segment with comparable endpoints. Each $g_i$ is nonincreasing. The only
+data needed by our algorithm are estimates of these univariate functions,
+since $g_i(t)=\mathbb E[f(S\cup\{i\})-f(S)]$ when each other element
+belongs to $S$ independently with probability $t$.
+
+Draw $z$ uniformly from $[0,1]$ and put $t=a+Lz$. Each element is assigned
+one of three inclusion probabilities $t-L,t,t+L$. Call these actions
+$-,0,+$. Given the assignments, include the elements independently.
+We analyze the two changes from the pivot separately. For feasible nonnegative
+upward and downward displacements $u,v$, DR gives
+\[
+ F(t\one+u-v)\ge F(t\one+u)+F(t\one-v)-P(t).
+\]
+We compare the upward gain with raising all of $O$, and the downward gain
+with lowering all of $C$. We will guarantee a nonnegative expected score for
+each element under either possible membership.
+
+\subsection{A comparison for omitted coordinates}
+
+Set $h=(1-a)/L$, $k=a/L=h-1$. Normalized coordinates $x\in[-k,h]$
+correspond to probabilities $a+Lx$. Write $\tilde g_i(x)=g_i(a+Lx)$.
+A stopped Brownian motion gives a useful average of these marginals.
+The stopping argument is used only for analysis. The algorithm can compute the
+needed bounds by a finite recursion.
+
+\paragraph{Individual stopping rules from one shared path.}
+Here is the comparison justifying the transport of marginal charges. Let
+$A\subseteq O$ be the coordinates we wish to raise, $B=O\setminus A$,
+and set $H_0=F(\mathbf 1_A+t\mathbf 1_{B\cup C})$. Start a Brownian motion
+$Y$ at $t$, and let $R_v=\max_{0\le r\le v}Y_r$. For each $i\in B$
+choose an arbitrary possibly randomized stopping time $\tau_i$ no later
+than exit from $[0,1]$. The private random seeds can all be revealed at
+time zero, independently of $Y$. Then
+\begin{align}
+ H_0\ge (1-t)M-\sum_{i\in B}\mathbb E\left[
+ \int_t^{R_{\tau_i}}g_i(y)\,dy+
+ (1-R_{\tau_i})g_i(Y_{\tau_i})\right].
+ \label{eq:record}
+\end{align}
+The crucial feature of this inequality is that the stopping rules can differ
+among coordinates, although they use the same Brownian motion.
+
+To see this, evolve a vector with $A$ fixed at one, every coordinate of $C$
+equal to $Y$, and each $i\in B$ equal to $R$ until its stopping time and
+one thereafter. At a stop, raising $i$ by $1-R$ costs at most
+$(1-R)g_i(Y)$ in the sense of an upper bound on the change in $F$,
+because every coordinate is at least $Y$. Simultaneous stops can be handled
+in any order. Between stops, apply It\^o's formula to $F$. Its second-order
+term is nonpositive by concavity in the common $C$ coordinate. The integrals
+against $dY$ have expectation zero, since the derivatives are bounded and
+the exit time has finite mean. The continuous finite variation from a live
+coordinate $i$ is at most $g_i(R)\,dR$, because $dR$ is supported where
+$Y=R$. These contributions integrate to the two terms in
+\eqref{eq:record}. At the last stopping time $T$ all of $O$ is present, so
+the final value is at least $(1-Y_T)M$, whose expectation is $(1-t)M$ by
+optional sampling. For $B=\varnothing$ use $T=0$.
+
+Interpolating between $P(t)$ and $H_0$ with weight $L/(1-t)$ shows that
+raising $A$ by $L$ from the common pivot costs a charge per omitted
+coordinate of $L$ times the expectation in \eqref{eq:record} divided by
+$1-t$. In normalized coordinates $t=a+Lz$, $h=(1-a)/L$, the averaging
+measure inside this charge is
+\[
+ \frac{\mathbf 1_{[z,r]}(v)\,dv+(h-r)\delta_y}{h-z}
+\]
+when the normalized stopped value is $y$ and its running maximum is $r$.
+For a downward move the argument applies to $F(\mathbf 1-x)$.
+
+Let $K_z^+$ denote the expectation of this probability measure. Its
+downward counterpart $K_z^-$ is the reflection under $x\mapsto 1-x$ of
+an upward measure starting at $1-z$. On the central interval $[1/5,4/5]$
+reserve a probability $\lambda=21/1000$ of stopping immediately. Use the
+\emph{same} coin for this part of all rules in one comparison. Elsewhere
+there is no reservation. Define
+\[
+ U_i(z)=\inf_{K_z^+}\int \tilde g_i\,dK_z^+,\qquad
+ D_i(z)=\sup_{K_z^-}\int \tilde g_i\,dK_z^- .
+\]
+The extrema are taken with the reservation just described, up to exit from
+$(-k,h)$. One may use arbitrarily near-optimal rules for each coordinate.
+The finite approximation below also shows that the resulting functions
+of the pivot are measurable.
+
+\subsection{Scores and the diagonal term}
+
+The following table gives the two scores of an element $i$ at pivot $z$.
+\[
+\begin{array}{c|cc}
+ \text{action}& S_i^O & S_i^C\\ \hline
+ + & 0 & D_i(z)+\tilde g_i(z+1)\\
+ 0 & -U_i(z) & D_i(z)\\
+ - & -U_i(z)-\tilde g_i(z-1)&0
+\end{array}
+\]
+Let $Q(t)=P(t)/(t(1-t))$, $W(z)=t(1-t)-L$. Before the refinement below,
+the conditional value at the chosen probability vector $p$ satisfies
+\begin{equation}\label{eq:master}
+ F(p)\ge 2LM+W(z)Q(t)
+       +L\left(\sum_{i\in O} S_i^O+\sum_{i\in C}S_i^C\right).
+\end{equation}
+Indeed, for the upward move, let $A$ consist of those members of $O$ assigned
+$+$. By \eqref{eq:record} and interpolation the gain on $A$ is at least
+$L(M-P(t)/(1-t))-L\sum_{i\in O\setminus A}U_i(z)$.
+Adding the members of $C$ assigned $+$ gives at least
+$L\sum_{i\in C:\,+}\tilde g_i(z+1)$ by DR. Applying the same argument
+to the complement function gives the downward contributions. Adding the
+bounds to $P(t)$ proves \eqref{eq:master}.
+
+\paragraph{Why reserve immediate stops?}
+Since $1-L^2/3=4L$, we have
+$W(z)=L^2(1/12-(z-1/2)^2)$. Its integral is zero on each half of $[0,1]$.
+This would cancel the diagonal term for constant $Q$. We handle variable
+$Q$ by improving the estimate on the reserved event.
+
+For $t\le s\le u=t+L$, let $H(u,t)=F(u\one_O+t\one_C)$.
+First interpolate $H(u,s)$ between $P(s)$ and $H(1,s)\ge(1-s)M$,
+then $H(u,t)$ between $H(u,s)$ and $H(u,0)\ge uM$. This yields
+\[
+ H(u,t)\ge (u-t)M+t(1-u)Q(s).
+\]
+Condition on the shared coin. On failure use the stopped-path proof for
+the remaining rules, with the path still Brownian by independence.
+On the common immediate-stop event one may raise all of $O$ by $L$ and
+then subtract the skipped increments, costing at most
+$L\sum_{i\in O\setminus A}g_i(t)$. These charges are exactly the immediate
+stops in the score. Relative to the bound using $s=t$, we can therefore
+add $t(1-u)(Q(s)-Q(t))$ on that event.
+
+Let $Q_+$ and $Q_-$ be the maxima of $Q$ on the upper and lower tails of
+the pivot interval, respectively, where $W\le0$. For $W(z)>0$ we have
+$z\in[1/5,4/5]$, and $[t,t+L]$ contains the upper tail. Also
+\[
+ 0<W(z)\le 0.04\, t(1-t-L)\le 2\lambda\,t(1-t-L).
+\]
+Indeed, for $v=t-1/2$ the difference $0.04\, t(1-t-L)-W(z)$ equals
+$0.96v^2-0.04Lv+0.98L-0.24$, positive by completing the square and
+$0.24499<L<0.245$. Choosing the better of $s=t$ and an upper-tail maximizer
+therefore improves \eqref{eq:master} by at least
+$\tfrac12 W(z)(Q_+-Q(t))$. The reflected argument gives the same with
+$Q_-$. Thus where $W>0$ the corrected diagonal term is at least
+$W(z)(Q_++Q_-)/2$. Where $W\le0$ the original term is at least $W Q_+$
+or $W Q_-$ on its respective tail. Integrating and using symmetry of $W$
+shows that the corrected diagonal term is nonnegative on average. In particular
+\begin{equation}\label{eq:avgmaster}
+ \mathbb E F(p)\ge 2LM+
+ L\left(\sum_{i\in O}\mathbb E S_i^O+\sum_{i\in C}\mathbb E S_i^C\right)
+\end{equation}
+for arbitrary measurable action choices, including randomized ones.
+
+\subsection{Reducing the guarantee to one scalar identity}
+
+We claim that, for every $q\in[0,1]$ and every $i$,
+\begin{equation}\label{eq:weighted}
+ \int_0^1\max_{b\in\{-,0,+\}}
+ \big(q S_i^O(z,b)+(1-q)S_i^C(z,b)\big)\,dz\ge0.
+\end{equation}
+Here $q$ is a hypothetical probability of membership in the optimum.
+It is used only to prove feasibility of the algorithm's two score constraints.
+
+Suppose $q\ge1/2$ and put $c=2q-1$. Choose $+$ when $z<c$ and $0$
+otherwise. Twice the integrated weighted score equals
+\[
+ -(1+c)\int_c^1 U_i(z)\,dz+
+ (1-c)\left(\int_0^1 D_i(z)\,dz+
+                  \int_1^{1+c}\tilde g_i(x)\,dx\right).
+\]
+This is nonnegative by Theorem~\ref{thm:transport} below applied to the
+test $\tilde g_i$. Indeed, using its admissible stopping rules in place of
+the infimum and supremum can only decrease this expression, and the
+resulting expression can be made arbitrarily close to zero. For $q<1/2$
+reflect $z\mapsto1-z$, replace $\tilde g_i(x)$ by $-\tilde g_i(1-x)$,
+exchange the two columns, and interchange $+$ and $-$. This proves
+\eqref{eq:weighted}. The next section shows how to use this inequality
+without knowing $q$.
+
+\paragraph{Why these constants?}
+It is instructive to try the rule on a directed cut. Its marginal curves are
+affine and $P(t)$ is proportional to $t(1-t)$. Thus the diagonal term in
+\eqref{eq:master} cancels precisely when
+\[
+ \mathbb E[t(1-t)]=\tfrac14-L^2/12=L.
+\]
+This gives the positive root $L=\sqrt{39}-6$. For affine tests the weighted
+score argument already works with immediate stopping everywhere. Indeed,
+the two measures $(1+c)\mathbf 1_{[c,1]}(x)\,dx$ and
+$(1-c)\mathbf 1_{[0,1+c]}(x)\,dx$ have the same mass and the same mean
+when $c<1$. For nonlinear tests, matching just those two moments is
+insufficient. The stopping rules allow us to match the entire measures.
+\section{A finite one-round implementation}\label{sec:direct}
+
+We show how to achieve a $(2L-\varepsilon)$-approximation with
+$\operatorname{poly}(n,1/\varepsilon)$ queries and computation.
+The algorithm uses scalar optimal stopping values. It never samples
+Brownian paths or learns the optimum $O$.
+
+\begin{enumerate}
+\item Query random sets with and without each element at a grid of inclusion
+probabilities. Use one simultaneous batch for the entire grid.
+\item At each candidate pivot, compute the scores in Section~1.2 by the
+recursion below. For each element find a randomized action rule maximizing
+the smaller of its two average scores across pivots.
+\item Draw a single pivot for all elements. Draw the actions for that pivot,
+then include the elements independently at the resulting probabilities.
+\end{enumerate}
+
+\paragraph{Estimating the marginal curves.}
+Fix $0<\eta<1/4$, to be chosen below. We have $|g_i|\le M$, and
+$g_i$ is $2nM$-Lipschitz by coupling random subsets at two parameter
+values. On a uniform mesh in $[0,1]$ of spacing at most $\eta/(2n)$
+estimate each $g_i$ by independent sample averages of
+$f(S+i)-f(S)$ with the other elements included independently at the mesh
+parameter. All sample sets and their single-element additions are fixed
+before the oracle answers. Hoeffding's inequality and a union bound show
+that $O(\eta^{-2}\log(n/\eta))$ samples per estimate suffice for
+simultaneous error $\eta M$ with probability at least $1-\eta$.
+Linear interpolation gives uniform error at most $2\eta M$.
+No knowledge of $M$ is required.
+
+\paragraph{Finite stopping problems.}
+For a fixed pivot $z$ use a grid of $[-k,h]$ containing both endpoints
+and $z$, with maximum spacing $\delta\le\eta/n$ and $O(n/\eta)$ points.
+First ignore the reservation of immediate stops.
+For the upward problem, the state is the current grid point $y$ and the
+largest grid point $m$ seen. At each step stop or move to one of the two
+adjacent grid points, choosing the probabilities for mean $y$ and updating
+the maximum. Stopping is mandatory at the endpoints. The stopping payoff is
+\[
+ \frac{\int_z^m\tilde g_i(x)\,dx+(h-m)\tilde g_i(y)}{h-z}.
+\]
+Use the interpolated estimates in this formula, denoting the resulting
+payoff by $B(y,m)$. The optimal value can be computed by backward
+induction. Write $V_j$ for the maximum expected payoff when both
+position and maximum are grid point $x_j$. At the top $x_N=h$ stop.
+Then for $x_j\ge z$, in decreasing order of $j<N$, compute
+\[
+ V_j=\max_{\ell\le j}
+ \frac{(x_{j+1}-x_j)B(x_\ell,x_j)+(x_j-x_\ell)V_{j+1}}
+ {x_{j+1}-x_\ell}.
+\]
+Indeed, run until stopping or first hitting $x_{j+1}$. The position at
+that time has mean $x_j$ by optional sampling, since the walk is bounded
+and is absorbed almost surely. Among distributions with this mean on
+the grid through $x_{j+1}$, a linear payoff is maximized at one with at
+most two support points, since three positive masses admit a nonzero perturbation
+preserving total mass and mean. Thus it suffices to stop immediately or
+use $x_\ell<x_j$ and $x_{j+1}$. Each such choice can be implemented by
+running to the first hit of either point. This proves the recursion.
+Use a minimum in place of a maximum for the upward problem, and a maximum
+on the reflected grid for the downward problem. Specifically, the downward
+value uses start $1-z$ and test $x\mapsto\tilde g_i(1-x)$ in the upward formula.
+Finally, for $z\in[1/5,4/5]$, mix each answer
+with the immediate payoff $\tilde g_i(z)$ using weight $\lambda$ on the latter.
+
+To check the error, embed the grid walk in Brownian motion by waiting at
+each point for the next hit of either neighbor. The continuous running
+maximum and the grid maximum differ by at most $\delta$ at each grid
+stop. Conversely round a Brownian stopping time up to the next such
+grid time, allowing equality. The stopped value and maximum each change
+by at most $2\delta$. This rounded rule may use observations between
+grid hits. Such observations cannot improve the grid optimum, since the
+future neighbor probabilities conditional on the whole history are
+unchanged by the strong Markov property. These comparisons in both
+directions, the Lipschitz bound for $g_i$ and $h-z\ge k$ imply error
+$O(n\delta M)$. Replacing the marginal curve by its estimate costs at
+most $2\eta M$ more, since each charge averages a probability measure.
+Thus $U_i(z),D_i(z)$ and both scores can be evaluated to error
+$O(\eta M)$ on the accurate sampling event.
+
+\paragraph{Discretizing the pivot and choosing actions.}
+Divide $[0,1]$ into $O((n/\eta)^2)$ equal intervals of length
+$\Delta\le(\eta/n)^2$, with the number of intervals divisible by five.
+At every midpoint compute the approximate scores just described.
+The continuity estimates in the proof of Lemma~\ref{lem:signbrown},
+applied to $\tilde g_i$ and its negative on the full interval $[-k,h]$,
+show that the unrestricted stopping values change by
+$O(Md(1+|\log d|))$ between pivots at distance $d\le1/2$.
+The constant is uniform because the pivots stay at distance at least $k$
+from the endpoints. Here a hit at $h$ stops immediately, so no continuation
+value with a zero denominator at $h$ is needed. The reservation is constant on each open interval.
+Thus the true scores on an interval's interior differ from the midpoint
+estimates by $O(\eta M)$, uniformly in the action.
+
+For each element separately assign a probability distribution over the
+three actions to each interval. By a linear program maximize the smaller
+of the two mean estimated scores, averaged uniformly over intervals and
+according to these distributions. By finite minimax the optimum equals
+\[
+ \min_{q\in[0,1]}\ \frac{1}{J}\sum_{j=1}^J
+ \max_{r\in\{-,0,+\}}
+ \left(q\widehat S_i^O(z_j,r)+(1-q)\widehat S_i^C(z_j,r)\right),
+\]
+where $z_j$ are the $J$ midpoints. For each fixed $q$, replacing the
+midpoint averages by the corresponding true integral changes the expression
+by at most $O(\eta M)$. The true integral is nonnegative by the
+weighted-score guarantee \eqref{eq:weighted}. Thus our rule has integrated
+true score at least
+$-O(\eta M)$ in each column, regardless of membership in $O$.
+
+The two-column game also admits a direct implementation. Find a minimizing
+$q$ by examining endpoints and the pairwise intersections of the three
+lines at each midpoint. At an interior minimum, choose maximizing actions
+of smallest slope at every midpoint and, separately, of largest slope.
+The two mean slopes bracket zero, so a mixture gives slope zero and equal
+mean scores in the two columns. At $q=0$ use largest slopes, and at $q=1$
+use smallest slopes, so the other column is at least as good as the
+minimizing column.
+
+Draw one common uniform pivot, apply the interval rules and round
+independently conditional on the resulting inclusion probabilities.
+In the implementation one can simply choose a uniform interval and use
+its midpoint for the probabilities. This changes the expected value by at
+most $nL\Delta M$ since every partial derivative of $F$ has magnitude at
+most $M$. The bound \eqref{eq:avgmaster} and nonnegativity on the sampling
+failure event now give expected value at least $(2L-O(n\eta))M$.
+Taking $\eta$ a sufficiently small constant times $\varepsilon/n$
+proves the claim in the usual value-oracle model. For example the sampling
+bound above gives $O(n^5\varepsilon^{-3}\log(n/\varepsilon))$ queries
+for $0<\varepsilon<1/2$. All calculations after the first step use the
+sampled estimates alone.
+
+\section{Proof of the scalar identity}\label{sec:transportproof}
+
+\subsection{Realizing a transport by stopped Brownian paths}\label{subsec:balance}
+The proof constructs two distributions of marginal evaluations. A useful
+way to specify an upward distribution is to keep track of how much mass
+is still moving when the running maximum reaches $x$. Some mass is
+charged at records, some stops at the current level, and some is sent
+down to lower points. The following lemma says which balance equation
+suffices. For the algorithm we only need the consequences for single tests.
+
+In this lemma first allow unrestricted stopping, without any reserved
+immediate stop. Write $K_z^+$ for the expected measure
+\[
+ \mathbb E\left[\frac{\mathbf 1_{[z,M]}(x)\,dx+(h-M)\delta_Y}{h-z}\right]
+\]
+when a Brownian motion starts at $z$, stops at $Y$, and has running maximum
+$M$ up to its stopping time. Reflection about $1/2$ gives $K_z^-$, using
+$h-1=k$. We need only approximation against continuous tests.
+
+\begin{lemma}\label{lem:signbrown}
+On a compact interval $I\subset(-k,h)$ let $s,b$ be finite nonnegative
+measures of sources and stops. Let $H\ge0$ be of bounded variation,
+extended by zero outside $I$. For almost every active level $x$ let
+$\nu_x$ be a measurable probability kernel giving full mass to $y<x$ in $I$,
+with mean $m(x)<x$. Suppose the following balance holds as an identity of
+measures on the line,
+\[
+ dH=s-b-\frac{H(x)}{h-x}\,dx-J(x)\,dx,
+ \qquad J(x)=\frac{H(x)}{x-m(x)} ,
+\]
+where $J$ is integrable and defined as zero where $H=0$. Then
+\begin{equation}\label{eq:signbrownlaw}
+ b+\frac{H(x)}{h-x}\,dx+\int_I J(x)\nu_x\,dx
+ \quad\text{is in the weak closure of the measures}\quad
+ \int_I K_z^+\,s(dz).
+\end{equation}
+Here the stopping rules may depend measurably on $z$ and use independent
+random seeds. The paths can be stopped no later than exit from any fixed
+slightly larger interval inside $(-k,h)$. The reflected assertion holds
+for downward transport.
+\end{lemma}
+
+The convention for $dH$ includes an initial jump from zero and a final
+jump to zero. Thus one can start with a source atom and stop any remaining
+mass at the upper endpoint. An assigned portion of the source can also
+stop immediately, by setting it aside before applying the lemma.
+
+\begin{proof}
+Fix an enlarged interval $[l,u]$ containing $I$ in its interior. For a
+continuous test $g$ there, let $V(x)$ be the supremum of $\int g\,dK_x^+$
+over stopping rules bounded by exit from $(l,u)$. Thus $V\ge g$ and
+$|V|\le\|g\|_\infty$. From $x$ run to $y<x$ or $x+d$, with $l\le y<x<x+d\le u$.
+At $y$ stop, and at $x+d$ continue with an arbitrarily good rule for
+that point. The upper exit has probability $(x-y)/(x+d-y)$ and occurs at
+a new maximum. At the lower exit the maximum is between $x$ and $x+d$.
+The strong Markov property therefore gives, with $C=2\|g\|_\infty$,
+\begin{align*}
+ (h-x)V(x)\ \ge\ &
+ \frac{x-y}{x+d-y}\left(\int_x^{x+d}g(v)\,dv+
+              (h-x-d)V(x+d)\right)\\
+ &+\frac{d}{x+d-y}\big((h-x)g(y)-Cd\big).
+\end{align*}
+Taking $y=l$ shows that $V(x+d)-V(x)\le C' d$ on any compact interior
+interval. Consequently $V$ has locally bounded variation and its singular
+derivative is nonpositive. At every point of differentiability, letting
+$d\downarrow0$ with $y<x$ fixed gives simultaneously for all such $y$
+\begin{equation}\label{eq:signbrownineq}
+ V'(x)\le\frac{V(x)-g(x)}{h-x}+\frac{V(x)-g(y)}{x-y}.
+\end{equation}
+
+For clarity, $V$ is continuous in the interior. To obtain the other side
+of the continuity estimate, start at $x+d$ and run to $x$ or $u$, continuing
+at $x$ with a nearly optimal rule from $x$. The probability of reaching
+$u$ first is $d/(u-x)$. If $R$ is the maximum before this first exit,
+then $\Pr(R\ge x+v)=d/v$ for $d\le v\le u-x$, by the Brownian exit formula.
+On reaching $x$ first, the prior maximum changes the continuation payoff
+by at most a constant times $R-x$. Indeed, in the numerator the integral
+changes by at most $\|g\|_\infty(d+R-x)$ and the terminal coefficient
+changes by at most $R-x$, while the denominator changes by $d$ and stays
+bounded away from zero. As $\mathbb E(R-x)=d(1+\log((u-x)/d))$,
+this yields $V(x+d)\ge V(x)-o(1)$ uniformly on compact interior intervals.
+
+Multiply \eqref{eq:signbrownineq} by $J(x)(x-y)$ and integrate in
+$\nu_x(dy)$, using $J(x)(x-m(x))=H(x)$. The resulting inequality and the
+sign of the singular derivative give
+\[
+ \int H\,dV\le \int_I\frac{H(x)}{h-x}(V(x)-g(x))\,dx
+ +\int_I J(x)\left(V(x)-\int g\,d\nu_x\right)\,dx .
+\]
+Continuity of $V$ allows integration by parts even at jumps of $H$.
+Substituting $-\int V\,dH$ on the left and using $V\ge g$ proves
+\[
+ \int V\,ds\ \ge\ \int g\,db+
+ \int_I\frac{H(x)}{h-x}g(x)\,dx+\int_I J(x)\left(\int g\,d\nu_x\right)dx .
+\]
+
+Finally $\int V\,ds$ is the supremum for measurable families of rules.
+Indeed, for each $x\in I$ first run to the next point of a fine upper grid
+or to $l$. On the upper grid continue with preselected nearly optimal rules, stopping at $l$ on the lower exit.
+The probability of hitting $l$ first tends uniformly to zero, and the
+upper exit estimate above and uniform continuity of $V$ give the claim.
+The attainable averages form a convex set by randomizing the rules.
+If the target in \eqref{eq:signbrownlaw} could not be approximated on
+some finite list of continuous tests, finite-dimensional separation would
+give a linear combination $g$ of those tests contradicting the displayed
+inequality. This proves the lemma. Different families of rules can use the
+same driving Brownian path, since the conclusion involves only their
+individual expected charges.
+\end{proof}
+
+\subsection{Balancing the two marginal charges}
+Recall that $L=\sqrt{39}-6$, $a=(1-L)/2$, $t=a+Lz$,
+$h=(1-a)/L$ and $k=h-1$. Thus $2.5408<h<2.5409$.
+All measures here use the normalized variable. In particular $[-1/5,2]$
+is strictly inside the allowed interval $(-k,h)$.
+
+\begin{theorem}\label{thm:transport}
+For every $0\le c\le1$ the following identity holds in weak closure,
+\begin{equation}\label{eq:transport-id}
+ (1+c)\int_c^1 K_z^+\,dz
+  =(1-c)\left(\int_0^1 K_z^-\,dz+\mathbf 1_{[1,1+c]}(y)\,dy\right).
+\end{equation}
+More precisely, for every finite list of continuous tests and every
+$\epsilon>0$, upper and lower rules can be chosen so that the integrals of
+each test against the two sides differ by at most $\epsilon$.
+Both rules can reserve immediate stopping with probability $.021$
+at every relevant start in $[.2,.8]$. This event can be shared by all
+rules, including those for different $c$.
+\end{theorem}
+
+\begin{proof}
+The case $c=1$ is immediate. Take $c<1$. We use
+Lemma~\ref{lem:signbrown}, calling the mass still moving at a level
+the active mass. Denote Lebesgue measure restricted to $[u,v]$ by
+$U_{u,v}$, without rescaling it. The three stages are as follows.
+\begin{enumerate}
+\item Construct a lower rule from $U_{0,1}$ with output $K$ having a
+large atom at 1. An upper rule can then send suitable mass from 1
+to the uniform density on $[1,1+c]$ while returning some mass
+proportional to $K$.
+\item Move the upper source on $[c,1]$ up to 1 and describe its output.
+\item Realize the portion remaining on $[0,1]$ by a second lower rule.
+\end{enumerate}
+
+\paragraph{The portion above 1.}
+Reserve $.021$ of each start from $U_{0,1}$ for immediate stopping.
+Move the rest downward to $-1/5$, with jumps to 1 and no voluntary
+stops until the bottom. Call the resulting probability law $K$.
+It has mean $1/2$ because the balance equation preserves first moments.
+Indeed, integrate it against $x$, using $\int x\,dH=-\int H\,dx$ and
+$J(x)(x-m(x))=H(x)$. Reflection preserves this property.
+From an individual start $0<v<1$, before the immediate-stop mixture,
+the active mass at $-1/5<x<v$ is
+$(1-v)(k+x)/((1-x)(k+v))$.
+Indeed its logarithmic derivative is $1/(1-x)+1/(k+x)$.
+Thus the atom $d=K(\{1\})$ satisfies
+\[
+ d=.979\int_0^1\frac{1-v}{k+v}
+          \int_{-1/5}^v\frac{k+x}{(1-x)^2}\,dx\,dv
+ \ \ge\ .979\left(\frac12-\frac{1}{12k}
+            +\frac{k-.2}{10h(1.2)^2}\right)>3-h .
+\]
+For the integral over $[0,v]$, the integrand after integration is
+$v-(1-v)(-v-\log(1-v))/(k+v)$, and
+$\int_0^1(1-v)(-v-\log(1-v))\,dv=1/12$.
+On $[-1/5,0]$ use $k+x\ge k-.2$, $1-x\le1.2$ and $k+v\le h$.
+The denominator $1-d$ below is positive, since the immediate-stop
+component has no atom at 1.
+
+Write $\nu=(K-d\delta_1)/(1-d)$ and $m_0=(1/2-d)/(1-d)$ for its
+mean. From an atom of mass $c+c^2$ at 1 we obtain exactly
+\[
+ U_{1,1+c}+c^2 K .
+\]
+Leave $c^2d$ at 1. For $1\le x\le1+c$ use active mass
+\[
+ H(x)=\frac{\int_x^{1+c}(v-m_0)\,dv}{x-m_0}
+\]
+with downward jumps of law $\nu$. This starts at $c+c^2(1-d)$,
+ends at zero and satisfies $H'=-1-H/(x-m_0)$. The output density
+from records and voluntary stops together is one, which is feasible
+since $H(1)\le2-d\le h-1$ and $H'\le-1$, so $H(x)/(h-x)\le1$.
+Mass conservation gives the desired jump mass $c^2(1-d)$.
+
+\paragraph{The upper source.}
+Divide \eqref{eq:transport-id} by $1-c$.
+The upper source is now $(1+c)U_{c,1}/(1-c)$.
+First consider moving it up to 1, using no voluntary stops
+and jumping at level $x$ to the probability measure
+\[
+ (1-x/2)\delta_0+\tfrac12 U_{0,x},\qquad
+ \text{of mean }x^2/4 .
+\]
+For convenience divide all masses in this paragraph by $1-c^2$.
+The source density becomes $1/(1-c)^2$. The record density $B$
+and the jump density $R$ (measured at the departure level) are
+zero below $c$, and for $c<x<1$ they are
+\[
+ B(x)=\frac{1-x/4}{(1-c)^2x}
+       \int_c^x\frac{u}{(1-u/4)(h-u)}\,du,\qquad
+ R(x)=\frac{h-x}{x(1-x/4)}B(x).
+\]
+Indeed the active mass $(h-x)B(x)$ has derivative
+$1/(1-c)^2-B(x)-R(x)$. The output below 1 has atom $J$ at zero
+and density $w_0$ given by
+\[
+ J=\int_c^1(1-x/2)R(x)\,dx,\qquad
+ w_0(x)=B(x)+\tfrac12\int_x^1R(u)\,du.
+\]
+The mass arriving at 1 exceeds $c/(1-c)$ by
+\[
+ M_c=\frac{\frac1{1-c}\int_c^1 f_*(v)\,dv-c}{1-c},
+ \qquad f_*(v)=\frac{3kv}{4(1-v/4)(h-v)} .
+\]
+This follows by evaluating $kB(1)$. The function $f_*$ is convex
+by its power series and $f_*(1)=1$, $f_*'(1)=4/3+1/k<2$.
+In particular $M_c>0$ and $M_c$ decreases with $c$, as can be
+seen by writing it as one minus the average of
+$u$ times the secant slope of $f_*$ on $[1-u(1-c),1]$ for $0\le u\le1$.
+Also $M_{.8}>.11$, from the midpoint lower bound
+$\frac18\sum_{j=0}^7 f_*(.8+(j+1/2)/40)>.822$.
+
+Let $\rho=.021$ for $c\le.8$ and zero otherwise.
+Reserve this fraction of the upper source for immediate stopping.
+We can still take $c/(1-c)$ from the mass at 1 since
+$(1-\rho)M_c-\rho c/(1-c)>0$.
+After taking that mass, the remaining measure $X$ has mass one,
+mean $1/2$, atom $J_*=(1-\rho)J$ at zero, the stated surplus
+$(1-\rho)M_c-\rho c/(1-c)$ at 1, and density
+\[
+ w(x)=(1-\rho)w_0(x)+\frac{\rho}{(1-c)^2}\mathbf 1_{[c,1]}(x).
+\]
+Undoing the division by $1-c^2$, the mass taken at 1 is $c+c^2$,
+exactly what the first stage needs. Hence the upper output is
+$U_{1,1+c}+c^2 K+(1-c^2)X$.
+The two upper flows are concatenated at 1, cancelling the matching
+source and stop atoms there before applying Lemma~\ref{lem:signbrown}.
+It remains to realize $X$ from the lower source $U_{0,1}$.
+
+\paragraph{The second lower rule.}
+We give the construction first, then check its scalar inequalities.
+There is a $b\in[.75,1]$ such that $w\le1$ below $b$ and $w\ge1$
+above $b$. Moreover $b\ge c$, and $b=1$ when $c\le.4$.
+Stop each start above $b$ immediately. Use the remaining demand on
+$[b,1]$ as the jump target, i.e., take the probability measure $\pi$
+proportional to
+\[
+ (w(x)-1)U_{b,1}(dx)+X(\{1\})\delta_1(dx)
+\]
+and write $m$ for its mean. Thus $m\ge b$, strictly if $b<1$.
+For $0<x<b$ define the downward active mass
+\[
+ A(x)=\frac{\int_x^b(m-y)(1-w(y))\,dy}{m-x}
+     =\frac{mJ_*-\int_0^x(m-y)(1-w(y))\,dy}{m-x}.
+\]
+Equality follows by integrating $m-y$ against $X-U_{0,1}$.
+Then $A(b-)=0$, $A(0+)=J_*$, and
+$A'=w-1+A/(m-x)$. We claim
+\begin{equation}\label{eq:down-reserve}
+ w(x)\ \ge\ A(x)/(k+x)+.021\mathbf 1_{[.2,.8]}(x),\qquad 0<x<b .
+\end{equation}
+Hence the required reserve can be stopped immediately, and the remaining
+record density $A/(k+x)$, voluntary stops and jumps with law $\pi$
+satisfy Lemma~\ref{lem:signbrown} in the downward direction. The atom
+at zero comes from the remaining active mass. The correct total jump
+mass follows from conservation of mass. Combining the two lower rules
+with probabilities $c^2$ and $1-c^2$ now gives \eqref{eq:transport-id}.
+In every rule the immediate-stop reserve can be drawn first, using
+the same random number, independently of the Brownian path.
+
+\paragraph{Bounds on the densities.}
+For $x\ge c$ put
+\[
+ D(x)=\frac{1-c^2/x^2}{(1-c)^2},\qquad
+ C(x)=\int_c^x D(v)\,dv=\frac{(x-c)^2}{x(1-c)^2}.
+\]
+Set both to zero below $c$ and use right limits at zero. Then $D$ is a nondecreasing probability
+density. We use
+\begin{equation}\label{eq:RD}
+ \tfrac12D(x)\le R(x)\le \frac{D(x)}{2(1-x/4)}\le\tfrac23D(x).
+\end{equation}
+Indeed, $R(x)/D(x)$ is half the average of
+$(h-x)/((1-xr/4)(h-xr))$ on $c/x\le r\le1$ with weights proportional
+to $r$. The integrand increases, giving the upper bound and reducing
+the lower bound to $c=0$. In that case the ratio $R_0$ satisfies $R_0(0+)=1/2$ and
+\[
+ R_0'(x)=\left(\frac2x+\frac1{h-x}\right)
+ \left(\frac{h-x}{(1-x/4)(2h-x)}-R_0(x)\right).
+\]
+The fraction in parentheses is at least $1/2$ since $x\le2h-4$.
+Hence $R_0(x)\ge1/2$ throughout the interval.
+
+Let $P_*=(1-\rho)\int_c^1 R(x)\,dx/2$. Thus
+$P_*\le1/3$, $w(x)=P_*$ below $c$, and $kP_*\ge J_*$.
+For the last assertion it suffices that the mean under density
+proportional to $R$ be at least $2-k$. In fact the mean is at least
+$.46$. To see this, lower bound $(x-.46)R(x)$ by
+$D(x)$ times the increasing function equal to
+$\tfrac23(x-.46)$ below $.46$ and $\tfrac12(x-.46)$ above.
+The integral is at least the integral of this function under the
+uniform law, namely $.54^2/4-.46^2/3>0$.
+
+On $[c,1]$, \eqref{eq:RD} and $C(x)\le xD(x)$ give
+\[
+ w_0(x)\ge \frac{x(1-x/4)}{2(h-x)}D(x)+\frac{1-C(x)}4
+ \ge\frac1{2h}.
+\]
+Thus $w(x)\ge.196$ everywhere, since the immediate-stop term on
+$[c,1]$ is at least $\rho$.
+For upper bounds we have
+\[
+ w_0(x)\le\frac{1-C(x)}3+\frac{xD(x)}{2(h-x)},\qquad
+ D(x)\le\frac1{1-x^2},
+\]
+the latter by maximizing in $c$ at $c=x^2$.
+
+In particular $w<1$ up to $.75$. For clarity, when $c\le x\le .75$,
+bound $w$ by $1/3+.75D(.75)/(2(h-.75))+.021/(1-c)^2$.
+For $c$ in $[0,.65]$, $[.65,.70]$, $[.70,.75]$, respectively,
+bound $D(.75)$ by its value at $.75^2$, $.65$, $.70$, and use
+the right endpoint for the last term. These three bounds are all
+strictly below $.984,.993,.970$, respectively. If $c\le.4$ and $x\ge.75$, then $C(x)\ge
+(.75-.4)^2/(.75\cdot.6^2)$ and $D(x)\le1.4/.6$, yielding
+\[
+ w(x)\le \frac{1-(.75-.4)^2/(.75\cdot.6^2)}3
+       +\frac{1.4}{2k\cdot.6}+\frac{.021}{.6^2}<1 .
+\]
+For $c\ge.4$ the function $w$ is nondecreasing on $[c,1]$. Indeed,
+\[
+ (h-x)w_0'(x)=\frac1{(1-c)^2}-
+ \frac{[1+(h-x)/2](h-x)B(x)}{x(1-x/4)}\ge0 ,
+\]
+since the second term times $(1-c)^2$ is at most
+$(1+(h-x)/2)(1-c^2/x^2)/(2(1-x/4))\le
+(1+k/2)(1-.4^2)/1.5<1$.
+Here $(1+(h-x)/2)/(2(1-x/4))$ is increasing since $h>2$.
+This proves the asserted existence and location of $b$.
+
+\paragraph{Checking the immediate-stop reserve.}
+For $x\ge.25$ and $x<b$, the first formula for $A$ gives
+\[
+ A(x)\le.804(m-x)/2\le.804(1-x)/2 .
+\]
+Consequently $A(x)/(k+x)+.021<.196\le w(x)$.
+For $x\le.25$ put $e(x)=\rho\mathbf 1_{[c,1]}(x)/(1-c)^2$. We have
+\[
+ P_*-.08 x+e(x)\le w(x)\le P_*+.25x+.038.
+\]
+Indeed $B(x)\le xD(x)/(2(h-x))\le .25x$ on this range.
+For the lower bound use \eqref{eq:RD} and monotonicity of $D$ to get
+\[
+ \tfrac12\int_c^x R(u)\,du-B(x)
+ \le xD(x)\left(\frac1{4(1-x/4)}-\frac{1-x/4}{2(h-x)}\right)
+ \le .08x\qquad (c\le x\le.25).
+\]
+For the last inequality one may use $D(x)\le16/15$,
+$1/(4(1-x/4))\le4/15$, and $(1-x/4)/(2(h-x))\ge 1/(2h)$.
+From the first formula for $A$ we still have $A/(m-x)\le.402$. Using this and $w\le1/3+.25^2+.038$ we obtain
+$A'=w-1+A/(m-x)<0$. Therefore
+\[
+ \frac{A(x)}{k+x}\le \frac{J_*}{k+x}
+ \le P_*-\frac{xP_*}{k+x}\le P_*-.13x,
+\]
+where $P_*\ge.979/4$. If $x\ge c$, then $e(x)\ge.021$,
+and for $x<c$ the constant density $P_*$ leaves at least
+$.13x\ge.026$ whenever $x\ge.2$.
+This proves \eqref{eq:down-reserve} and completes the construction.
+\end{proof}
+
+\clearpage
+\section{Matching one-round hardness}\label{sec:hard}
+
+Let $G$ be a finite loopless weighted directed graph on $d$ vertices with
+nonnegative weights. We can normalize their sum to one. Write
+$d_i=d_i^++d_i^-$ and $b_i=(d_i^+-d_i^-)/d_i$ for the total degree and
+bias, discarding isolated vertices. For a partition $\mathcal P$ write
+\[
+ B(x)=\sum_{ij}w_{ij}x_i(1-x_j),\qquad
+ C_{\mathcal P}(G)=\max_{x\in[0,1]^d\ \mathrm{constant\ on\ parts}}B(x).
+\]
+Let $\operatorname{mc}(G)=\max B$ be the maximum directed cut, using
+multilinearity. We construct graphs and partitions with both weighted
+degrees constant on each part and $C_{\mathcal P}(G)/\operatorname{mc}(G)$
+arbitrarily close to $2L$ from above.
+
+\subsection{Hiding the fine partition}
+
+Here is a proof of the masking step for completeness. Let $M$ average
+coordinates within each part and $P$ average all coordinates. Both $B$ and
+$B\circ M$ are nonnegative with entrywise nonpositive Hessians. They agree
+to first order along the diagonal, since
+$\partial_i B(t\one)=(1-t)d_i^+-td_i^-$ is constant on each part.
+By definition $\max B\circ M=C_{\mathcal P}(G)$.
+
+For any $\xi>0$ we can change $B$ uniformly by at most $\xi$ to a nonnegative
+smooth DR function $\widehat B$ that depends only on $Mx$ whenever
+$\|x-Px\|\le\delta$ for some constant $\delta>0$. To see this, put
+$R=\|x-Px\|$, $J=B\circ M-B$. Bounded second derivatives give
+$|J|=O(R^2)$ and $\|\nabla J\|=O(R)$. Fix a small $b>0$ and a large
+$K$, and choose a smooth cutoff $\psi$ taking values in $[0,1]$, equal to
+one on $(-\infty,0]$ and zero on $[1,\infty)$. Set
+\[
+ \phi(R)=\psi(1+\log(R/b)/K),\quad \phi(0)=1.
+\]
+In its transition range the first and second spatial derivatives are
+$O(1/(KR))$ and $O(1/(KR^2))$. Each Hessian entry of $B+\phi J$ is thus
+a convex combination of two nonpositive entries plus $O(1/K)$. Add
+$\gamma(d^2-(\sum_i x_i)^2)$ with $\gamma>0$ small and then choose $K$
+large enough for the Hessian entries to be nonpositive. This term depends
+only on $Mx$. Choosing $b$ and $\gamma$ sufficiently small gives the required
+error. The inner radius is $\delta=b e^{-K}$.
+
+Take $n$ a multiple of $d$. Randomly partition the ground set into $d$ equal blocks. Each vertex corresponds to a block. A coarse block is the union of the blocks in one part of $\mathcal P$. For a set $S$,
+evaluate $\widehat B$ on the vector of fractions of the blocks in $S$.
+This defines a nonnegative submodular function, by DR even for two distinct
+elements in the same block. It has optimum at least $\operatorname{mc}(G)-\xi$. This follows by taking the union of the blocks of a maximum cut. Each fixed
+query lies in the region $\|x-Px\|\le \delta$ except with probability $\exp(-\Omega(n))$,
+by hypergeometric concentration. Fixing the algorithm's coins, a union bound
+works for any batch of size $\exp(cn)$ with $c>0$ small enough.
+
+To handle the output, run a fictitious oracle answering every query with
+$\widehat B(Mx)$. For fixed coins the algorithm's output against this oracle depends only on
+the coarse blocks. Indeed $\widehat B(x)=\widehat B(Mx)$ in the inner
+region, since $M$ is a projection and $PM=P$. Conditional on those
+blocks, the fine partition is still uniform, so for that output
+$\|x-Mx\|=o(1)$ with probability $1-o(1)$. Uniform continuity bounds its
+value by $C_{\mathcal P}(G)+\xi+o(1)$. The true and fictitious transcripts agree except
+on the earlier exceptional event. Since values are bounded, averaging over
+the partition and the coins gives a worst-case ratio at most
+\[
+ \frac{C_{\mathcal P}(G)+\xi+o(1)}
+      {\operatorname{mc}(G)-\xi}.
+\]
+For every fixed positive gap above $C_{\mathcal P}(G)/\operatorname{mc}(G)$,
+we choose $\xi$ small enough first, then the query exponent $c$ small
+enough, then $n$ large enough. Padding with fewer than $d$ dummy elements
+allows arbitrarily large ground-set sizes.
+
+\newpage
+\subsection{A matching family}
+
+We first specify a probability law on arcs with real-valued endpoint labels.
+The construction has two requirements. Within each visible class both
+hidden signs must have the same bias, while the correlation of the two
+endpoint labels must limit the value of every visible cut. The orientation
+below gives the first property. A shared latent variable $R$ gives the
+second one by a square completion. A finite graph follows by discretization. Let $R,U,V$ be independent uniform
+variables on $[-1,1]$. The endpoint labels are $I=R+U$ and $J=R+V$.
+Give the larger label the hidden sign $+$ and the smaller the sign $-$.
+In this section put $\beta=L/2$. We orient the arc from $+$ to $-$ with probability
+$(1+\beta\sigma)/2$, and oppositely otherwise. To define $\sigma$, sort
+$R,U,V$ as $x<y<z$ and put $A=x+y$, $B=x+z$, $D=y+z$. Use
+\[
+\begin{array}{c|ccc}
+ \{I,J\} & \{A,B\} & \{A,D\} & \{B,D\}\\ \hline
+ \sigma & x-4y+3z-2 & 5(z-x)-2 & -3x+4y-z-2 .
+\end{array}
+\]
+All entries have absolute value at most $8$, as is seen at the four
+vertices of $-1\le x\le y\le z\le1$. Hence the probabilities are valid.
+The expected extreme order statistics are $-1/2$ and $1/2$, and the
+middle one has mean zero. The three columns are equiprobable conditional
+on the order statistics. Thus $\mathbb E\sigma=(-1+3-1)/3=1/3$ and the
+hidden cut has weight $(1+\beta/3)/2$.
+
+\paragraph{Matching the biases.}
+For the endpoint with label $I$,
+\[
+ \mathbb E[\sigma\mid I,U>V]=I,\qquad
+ \mathbb E[\sigma\mid I,U<V]=-I.
+\]
+To prove the first identity, condition on the sorted triple and $U>V$.
+The three equally likely possibilities for $(R,U,V)$ are
+$(x,z,y),(y,z,x),(z,y,x)$, respectively. In the first case $I=B$ and
+$\sigma=I-2(2V+1-U)$. In the other two cases $I=D$ and the sum of their
+two $\sigma$ values is $4D-8x-4$, exactly the sum of $I-2(2V+1-U)$
+over these cases. Hence conditional on $I,U>V$ we may replace $\sigma$
+by this expression in expectation. Given $R,U$ and $U>V$, the variable
+$V$ is uniform on $[-1,U]$, so the correction has zero mean.
+Negating the triple preserves $\sigma$ while reversing the comparisons,
+giving the second identity. Exchanging $U,V$ gives the identities for
+$J$. Thus the expected outgoing minus incoming incidence conditional on
+either endpoint's label $i$ and either hidden sign is $\beta i$.
+
+\paragraph{Bounding every visible cut.}
+For any measurable choice of spins $y(i)\in[-1,1]$ using just the label,
+use probabilities $(1+y(i))/2$ and put $m(R)=\mathbb E[y(R+U)\mid R]$. By the bias identities,
+conditional independence given $R$, and exchangeability of $R,U$,
+\[
+\begin{aligned}
+ 4C(y)-1
+ &=2\beta\,\mathbb E[I y(I)]-\mathbb E[y(I)y(J)]\\
+ &=4\beta\,\mathbb E[Rm(R)]-\mathbb E[m(R)^2]
+ \le 4\beta^2\,\mathbb E[R^2]=4\beta^2/3 .
+\end{aligned}
+\]
+Here $C(y)$ integrates the directed cut contribution of the two endpoints
+under independent inclusion with their indicated probabilities.
+In the first line we used that for a directed arc $i\to j$ the contribution
+multiplied by four is $1+y(i)-y(j)-y(i)y(j)$. For the second line,
+$\mathbb E[I y(I)]=2\mathbb E[Ry(I)]$ and
+$\mathbb E[y(I)y(J)]=\mathbb E[m(R)^2]$.
+
+\newpage
+\subsection{Finite graphs with equal degrees}
+Partition $[-2,2]$ into intervals with rational endpoints and lengths at
+most $\delta>0$. Aggregate the arc law by interval and hidden sign, taking
+one vertex per pair. Endpoints always have different hidden signs.
+The total degrees $d_v$ are rational because they are volumes, with
+rational density, of unions of rational polytopes in the cube.
+Within each interval the biases $b_v$ differ by at most $\beta\delta$.
+Write $\bar b_v$ for the degree-weighted average bias in the interval of $v$.
+
+Add outgoing and incoming incidences, respectively, of weights
+\[
+ \tfrac12 d_v(\delta+\bar b_v-b_v),\qquad
+ \tfrac12 d_v(\delta-\bar b_v+b_v).
+\]
+They are nonnegative with total outgoing and incoming weights both
+$\delta$. Couple them arbitrarily to form arcs, allowing temporary loops.
+Now each bias equals $\bar b_v/(1+\delta)$ and each degree is
+$(1+\delta)d_v$. Split every vertex into $N d_v$ clones for one common
+integer $N$ large enough to make all clone counts integral and at least
+two. Spread each nonloop arc uniformly over clone pairs and each loop
+uniformly over ordered pairs of distinct clones at its vertex.
+The resulting graph is loopless, with both weighted degrees constant on
+every interval. Its overall scaling has no effect on the ratio.
+
+The hidden cut still has weight at least $(1+\beta/3)/2$. An interval-constant
+choice has weight at most $(1+4\beta^2/3)/4+\delta$ by the visible-cut bound
+and the total added weight. Taking $\delta\downarrow0$ gives
+\[
+ \inf_{G,\mathcal P}\frac{C_{\mathcal P}(G)}{\operatorname{mc}(G)}
+ \le \frac{1+4\beta^2/3}{2(1+\beta/3)}=2L,
+\]
+completing the hardness proof and hence the proof of Theorem~\ref{thm:main}.
+
+\paragraph{Where the constant comes from.}
+The last ratio, viewed as a function of $\beta$, has derivative with the
+sign of $4\beta^2+24\beta-3$. Its positive minimizer is
+$\beta=(\sqrt{39}-6)/2$. It lies strictly below $1/8$, as required for
+the orientation probabilities to be valid. Thus the optimization in the
+hard instance gives exactly the same equation as the cancellation in the
+algorithm, $L^2+12L-3=0$.
+
+\paragraph{Scope.}
+The hard oracle uses the smoothing in Section~4.1. For a directed cut
+without smoothing, singleton and pair values would determine its entire
+quadratic multilinear extension in one batch. The upper bound on the ratio
+concerns general submodular functions. The result is a supremum over
+algorithms in the value-oracle model with an arbitrary output set.
+
+\paragraph{Arithmetic checks.}
+The accompanying \texttt{check\_constants.py} checks the numerical inequalities
+in the transport proof and the affine identities in the orientation using
+rational arithmetic. The proof itself does not depend on a numerical solver.
+
+\end{document}

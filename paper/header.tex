@@ -1,0 +1,44 @@
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,fullpage,parskip}
+\usepackage{enumitem,booktabs,tabularx,array,nicefrac}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks,citecolor=blue,linkcolor=BrickRed,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\boldsymbol 1}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\alg}{\textsc{PivotThreshold}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\worktitle}{AI Proof of Tight Bounds for Non-Adaptive Non-Monotone Submodular Maximization}
+\newcommand{\originaltitle}{Non-adaptive Unconstrained Submodular Function Maximization}
+\newcommand{\authors}{Andrei Graur, Anupam Gupta, Madhusudhan Reddy Pittu, Ola Svensson}
+\hypersetup{pdfauthor={\authors}}
+\newcommand{\byline}{\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+Andrei Graur & Anupam Gupta & Madhusudhan Reddy Pittu & Ola Svensson\\
+\small EPFL &\small NYU &\small Georgia Tech &\small EPFL
+\end{tabular*}}
+\setlength{\emergencystretch}{1.3em}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\widowpenalty=7500
+\clubpenalty=7500
+\allowdisplaybreaks[1]
+\raggedbottom
+\DontPrintSemicolon

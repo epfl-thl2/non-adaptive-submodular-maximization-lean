@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+          build: false
+      - name: Fetch prebuilt Mathlib
+        run: scripts/get-cache.sh
+      - name: Build, check theorem types and axioms, and replay the project
+        run: scripts/check.sh
+      - name: Compare the reference statement and the proof
+        if: github.event_name == 'workflow_dispatch'
+        run: scripts/compare.sh --local

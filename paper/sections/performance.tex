@@ -1,0 +1,24 @@
+\section{Analysis of the sampled algorithm}\label{sec:performance}
+
+We finish the proof of Theorem~\ref{thm:main}(i). Let $M=\OPT$. Since $0\le f\le M$, every marginal has absolute value at most $M$. Diminishing returns makes $g_i$ nonincreasing. To compare two diagonal points, couple their random sets by using the same independent uniform draw for each element. The probability of any disagreement is at most $n|t(x)-t(y)|$, and on disagreement the marginals differ by at most $2M$. We may therefore take $K=2nM$ in Proposition~\ref{prop:rule}. The same argument applies to $f^\dagger$.
+
+\paragraph{Stability of the rule.}
+If two input arrays differ pointwise by at most $a$, their table entries differ by at most $a$. This follows by backward induction since both a convex combination and a minimum preserve a uniform error bound. Hence each $U_j$ changes by at most $a$, each $B_j$ by at most $2a$, and each $B$ by at most $2a$. In particular, if both arrays for element $i$ have error at most $a_i$, the larger of its two costs changes by at most $2a_i$ for \emph{every} rule.
+
+Apply Proposition~\ref{prop:rule} to the true curves. A rule with true maximum cost at most $\tau$ has estimated maximum cost at most $\tau+2a_i$. The estimated minimizer therefore has true maximum cost at most $\tau+4a_i$. This applies pointwise to the realized estimates, with no assumption on their shape.
+
+\paragraph{Sampling error.}
+For each element, take $a_i$ to be the sum of the absolute errors in both arrays over all grid nodes. At a fixed node each estimate averages $J^4$ independent observations in $[-M,M]$. Its variance is at most $M^2/J^4$, so its expected absolute error is at most $M/J^2$. There are $3N+1=6J+1$ nodes. Thus $\E a_i\le 2(6J+1)M/J^2\le14M/J$. This use of linearity of expectation permits sharing the sample sets across elements and between the two directions.
+
+Condition on all the sample sets, apply Proposition~\ref{prop:master}, and average. With $m_\eps=\lceil1/\eps\rceil$, we obtain
+\begin{align*}
+ \E f(S)&\ge 2LM-L\sum_{i\in X}\big(\tau+4\E a_i\big)\\
+ &\ge 2LM-Ln(4n+98)M/J
+ \ \ge\ (2L-1/m_\eps)M\ \ge\ (2L-\eps)M.
+\end{align*}
+Here $\tau=(4n+42)M/J$, $J=100(n+1)^2m_\eps$, and $Ln(4n+98)\le100(n+1)^2$. The algorithm does not use $M$, and the inequality includes the case $M=0$.
+
+\paragraph{Query and arithmetic bounds.}
+Counting indexed queries, including repetitions, gives $4nJ^4(6J+1)$ queries. Forming all query vectors explicitly takes at most $O((n+1)^2J^5)$ operations. After the replies arrive we can compute all sample averages in $O(nJ^5)$ arithmetic operations. For each element and each direction, a table has $2N+1$ entries and each entry compares at most $3N+1$ candidates, all using the same previously computed continuation. Evaluating both costs of all $2(J+1)$ rules directly takes $O(J^2)$ more operations per element. One common pivot and $n$ Bernoulli draws suffice for the output.
+
+The formalization certifies polynomial size even for a less economical implementation that recomputes some scores. Its arithmetic circuits have gates for arithmetic, minimum, maximum, comparison and selection. A stored intermediate value can be reused. This last operation is particularly useful in~\eqref{eq:table}, where expanding the continuation separately for every candidate at every stage would give a much larger expression.

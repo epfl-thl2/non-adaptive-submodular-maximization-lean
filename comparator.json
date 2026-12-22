@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Reference",
+  "solution_module": "OneRound.Solution",
+  "theorem_names": ["OneRound.tight_guarantee"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": false
+}

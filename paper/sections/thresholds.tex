@@ -1,0 +1,97 @@
+\section{One threshold controls both costs}\label{sec:thresholds}
+
+Fix a nonincreasing $K$-Lipschitz function $g$ on $[-1,2]$ with $|g|\le M$. We use its values on the grid in~\eqref{eq:next}--\eqref{eq:reserve}. Its reflection $g^\dagger(x)=-g(1-x)$ has the same properties. Set
+\[
+ e=(2K+40M)\Delta,\qquad \tau=2e+2M/J .
+\]
+\begin{proposition}\label{prop:rule}
+There exists a rule $b$ for which both $B(g,b)$ and $B(g^\dagger,b^\dagger)$ are at most $\tau$.
+\end{proposition}
+
+To see which inequality is needed, consider rules of the form $(+,m)$. Their two costs are
+\begin{equation}\label{eq:xy}
+ X_m=\frac1J\sum_{j=m}^{J-1} U_j(g),\qquad
+ Y_m=\frac1J\sum_{j=0}^{J-1} U_j(g^\dagger)-\frac1J\sum_{j=0}^{m-1}g(1+z_j).
+\end{equation}
+The correction in $Y_m$ comes from the first row of the table of actions. The next inequality is the only place where we use the particular form of the scalar comparison in Appendix~\ref{sec:transport}.
+\begin{lemma}\label{lem:weighted}
+For $c=m/J$ we have $(1+c)X_m+(1-c)Y_m\le 4e$.
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rule} given Lemma~\ref{lem:weighted}]
+By exchanging $g$ and $g^\dagger$ and reversing the final rule if necessary, assume $Y_0\le X_0$. If $X_m>Y_m$ for all $m$, use $m=J$, since $X_J=0$. Otherwise take the first $m$ with $X_m\le Y_m$. For $m=0$ we have equality. For $m>0$, moving the threshold past a single pivot changes each average by at most $M/J$, by~\eqref{eq:xy} and the convex combinations defining $U_j$. Thus $0\le Y_m-X_m\le 2M/J$. Consequently
+\[
+ 2Y_m\le 4e+(1+c)(Y_m-X_m)\le 4e+4M/J.
+\]
+This proves both desired bounds. The argument does not require monotonicity of either sequence of costs.
+\end{proof}
+
+\subsection{From table entries to a differential inequality}
+Let $\bar V$ be the linear interpolation of $V_\ell=V_\ell(g)$ on $[0,2]$, and put
+\[
+ v(x)=\bar V(x)-(K+20M)\Delta.
+\]
+The small downward shift lets us pass from a grid inequality to a continuous one without differentiating $g$.
+
+\begin{lemma}\label{lem:envelope}
+On $[0,2]$ we have $v\le g$. At every interior point $x$ that is not a grid node,
+\[
+ v(x)-g(y)\le (x-y)\left(v'(x)+\frac{g(x)-v(x)}{h-x}\right)
+ \qquad(-1/2\le y\le x).
+\]
+\end{lemma}
+\begin{proof}
+Every table entry lies in $[-M,M]$, and $V_\ell\le g(x_\ell)$ by taking $y_a=x_\ell$. We first check
+\begin{equation}\label{eq:drop}
+ 0\le V_\ell-V_{\ell+1}\le 6M\Delta.
+\end{equation}
+Indeed $V_{\ell+1}\le g(x_{\ell+1})\le g(x_\ell)\le g(y_a)$ for any eligible $a$, giving the lower bound. For the other direction, $h-x_\ell>1/2$ gives $A_\ell-V_{\ell+1}\le4M\Delta$. Taking $y_0=-1$ in~\eqref{eq:table} gives $\theta_{\ell 0}\le\Delta$ and adds at most $2M\Delta$.
+
+Fix a cell with left endpoint $x_\ell$ and write
+\[
+ p=\frac{V_{\ell+1}-V_\ell}{\Delta},\qquad
+ q=\frac{g(x_\ell)-V_{\ell+1}}{h-x_\ell}.
+\]
+Then $-6M\le p\le0$ and $0\le q\le4M$. Multiplying the candidate inequality in~\eqref{eq:table} by $x_{\ell+1}-y_a$ and using~\eqref{eq:next} gives
+\begin{equation}\label{eq:chord}
+ V_\ell-g(y_a)\le (x_\ell-y_a)(p+q).
+\end{equation}
+For $x$ in the cell, $\bar V(x)\le V_\ell$, so
+\[
+ g(x)-v(x)\ge g(x_\ell)-V_\ell+20M\Delta
+             \ge g(x_\ell)-V_{\ell+1}\ge0.
+\]
+This proves $v\le g$ including the endpoints, and $q\le(g(x)-v(x))/(h-x)$.
+
+For $x_\ell<x<x_{\ell+1}$ and $-1/2\le y\le x$, round $y$ down to $y_a$. This node satisfies $y_a\le x_\ell$ and $|(x_\ell-y_a)-(x-y)|\le\Delta$. Using $|p+q|\le6M$ in~\eqref{eq:chord} gives
+\[
+ v(x)-g(y)\le (x-y)(p+q)+6M\Delta+K\Delta-(K+20M)\Delta.
+\]
+Now $p=v'(x)$, which proves the lemma.
+\end{proof}
+
+\subsection{Summing over pivots}
+\begin{proof}[Proof of Lemma~\ref{lem:weighted}]
+Form the envelope $v^\dagger$ of $g^\dagger$ by the same construction. Put $d(x)=-v^\dagger(1-x)$ on $[-1/2,1]$. Reflection of Lemma~\ref{lem:envelope} gives $d\ge g$ and the lower-envelope inequality~\eqref{eq:trans-down} because $h-(1-x)=k+x$. For
+\[
+ U(x)=v(x)+\lambda(x)(g(x)-v(x)),\qquad
+ D(x)=d(x)+\lambda(1-x)(g(x)-d(x)),
+\]
+Theorem~\ref{thm:transport} gives
+\begin{equation}\label{eq:scalar-used}
+ (1+c)\int_c^1 U\le (1-c)\left(\int_0^1 D+\int_1^{1+c}g\right).
+\end{equation}
+
+For every $x\in[j/J,(j+1)/J]$ we have $|x-z_j|\le\Delta$. We claim
+\[
+ U_j(g)\le U(x)+e.
+\]
+Indeed, changing the mixing weight from $\lambda(z_j)$ to $\lambda(x)$ costs at most $6M\Delta$ since $\lambda$ is $3$-Lipschitz. Changing $g(z_j)$ to $g(x)$ costs at most $K\Delta$, and changing $V_{2j+1}$ to $v(x)$ costs at most $6M\Delta+(K+20M)\Delta$ by~\eqref{eq:drop}. The sum is at most $e$. The same bound holds for $g^\dagger$, whose continuous charge at $x$ equals $-D(1-x)$. Finally $-g(1+z_j)\le -g(1+x)+K\Delta$.
+
+Integrating on each cell and summing over the ranges in~\eqref{eq:xy}, we get
+\[
+ X_m\le \int_c^1 U+e,\qquad
+ Y_m\le-\int_0^1D-\int_1^{1+c}g+2e .
+\]
+The weighted sum is at most $(1+c)e+2(1-c)e\le4e$ by~\eqref{eq:scalar-used}.
+\end{proof}

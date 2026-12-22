@@ -1,0 +1,83 @@
+\section{A non-adaptive algorithm}\label{sec:algorithm}
+For $S\subseteq X$ and $i\in X$, write $S+i=S\cup\{i\}$ and $S-i=S\setminus\{i\}$. The submodularity assumption is that for $S\subseteq T$ and $i\notin T$,
+\[
+ f(S+i)-f(S)\ \ge\ f(T+i)-f(T).
+\]
+For $p\in[0,1]^X$, let $R_p$ contain each element $i$ independently with probability $p_i$. The multilinear extension~\cite{Owen,CCPV} $F(p)=\E f(R_p)$ is affine in each coordinate separately. In particular
+\[
+ \partial_iF(p)=\E\big[f(R_p+i)-f(R_p-i)\big].
+\]
+We write $\one$ for the all-ones vector and $\one_A$ for the indicator vector of $A$.
+
+\subsection{Sampling on the diagonal}
+We use normalized coordinates
+\[
+ L=\sqrt{39}-6,\qquad k=\frac{1-L}{2L},\qquad h=k+1,\qquad
+ t(x)=\frac{1-L}{2}+Lx.
+\]
+The interval $[-1,2]$ maps into $(0,1)$ since $0<L<1/4$. For $i\in X$ put
+\[
+ g_i(x)=\partial_iF(t(x)\one),\qquad g_i^\dagger(x)=-g_i(1-x),\qquad -1\le x\le 2.
+\]
+The second curve is the marginal curve of $f^\dagger(S)=f(X\setminus S)$. Indeed, complementation maps a random set of density $t(x)$ to one of density $t(1-x)$ and reverses the marginal.
+
+Let $J$ be the number of candidate pivots. Put $N=2J$, $\Delta=1/N$ and
+\[
+ x_\ell=\ell\Delta,\quad 0\le\ell\le 2N,\qquad
+ y_a=a\Delta-1,\quad 0\le a\le 3N,\qquad
+ z_j=x_{2j+1},\quad 0\le j<J.
+\]
+Thus $z_j$ is the midpoint of $[j/J,(j+1)/J]$. We estimate both curves at every $y_a$. For each $a$, draw $J^4$ independent sets of density $t(y_a)$. For every such set $S$ and each $i$, request the values on
+\begin{equation}\label{eq:batch}
+ S+i,\qquad S-i,\qquad X\setminus(S+i),\qquad X\setminus(S-i).
+\end{equation}
+The first value minus the second estimates $g_i(y_a)$, and the third minus the fourth estimates $g_i^\dagger(y_a)$. Average separately over the trials, writing $\widehat g_i$ and $\widehat g_i^\dagger$ for the two arrays. The dagger on the second estimate labels its target. The realized arrays need not be exact reflections of one another.
+
+\subsection{A table of marginal costs}
+Given any array $g$ on the $y$-grid, we now define the cost of leaving an element at the pivot. We write $g(x_\ell)$ for $g(y_{N+\ell})$. Start with $V_{2N}(g)=g(2)$. For $\ell=2N-1,\ldots,0$, set
+\begin{align}
+ A_\ell(g)&=\frac{\Delta}{h-x_\ell}g(x_\ell)
+       +\left(1-\frac{\Delta}{h-x_\ell}\right)V_{\ell+1}(g),\label{eq:next}\\
+ V_\ell(g)&=\min_{0\le a\le N+\ell}
+ \left\{\theta_{\ell a}g(y_a)+(1-\theta_{\ell a})A_\ell(g)\right\},
+ \qquad \theta_{\ell a}=\frac{\Delta}{x_{\ell+1}-y_a}.\label{eq:table}
+\end{align}
+All coefficients lie in $[0,1]$. The candidate $y_a=x_\ell$ gives $g(x_\ell)$ immediately. For a lower choice, $\theta_{\ell a}$ is determined by the identity
+$\theta_{\ell a}y_a+(1-\theta_{\ell a})x_{\ell+1}=x_\ell$. This is the interpolation that will let us use different minimizing indices for different elements.
+
+We retain a small fraction of the immediate cost at the pivot. Specifically, let
+\begin{equation}\label{eq:reserve}
+ \lambda(x)=\max\{0,\min\{0.021,\,2.1(0.8-x)\}\},\qquad
+ U_j(g)=\lambda(z_j)g(z_j)+(1-\lambda(z_j))V_{2j+1}(g).
+\end{equation}
+Section~\ref{sec:comparison} explains why retaining this term helps. The table and the formula for $U_j$ make sense even if the entries of $g$ are noisy or out of order.
+
+\subsection{Choosing between two directions}
+A rule $b$ specifies the action at every pivot. There are $2(J+1)$ rules, indexed by a direction and an integer $m\in\{0,\ldots,J\}$. Rule $(+,m)$ raises at $j<m$ and stays elsewhere. Rule $(-,m)$ lowers at $J-1-j<m$ and stays elsewhere. Write $b^\dagger$ for the same threshold with the direction switched. In particular, the action of $b^\dagger$ at $J-1-j$ reverses the action of $b$ at $j$.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Action at $j$ & Inclusion probability & Cost if $i\in O$ & Cost if $i\notin O$\\
+\midrule
+Raise & $t(z_j)+L$ & $0$ & $U_{J-1-j}(g_i^\dagger)-g_i(z_j+1)$\\
+Stay & $t(z_j)$ & $U_j(g_i)$ & $U_{J-1-j}(g_i^\dagger)$\\
+Lower & $t(z_j)-L$ & $U_j(g_i)+g_i(z_j-1)$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $O$ denotes an optimal set. Write $B_j(g,b)$ for the entry in the first cost column using $g$ and the action prescribed by $b$, and $B(g,b)=J^{-1}\sum_j B_j(g,b)$. The average of the other column is $B(g_i^\dagger,b^\dagger)$. An element's rule minimizes the larger of the two estimated averages. Only the analysis refers to $O$.
+
+\begin{algorithm}[H]
+\caption{\alg{} for accuracy $\eps>0$}\label{alg:main}
+Set $J=100(n+1)^2\lceil 1/\eps\rceil$ and form the grid above\;
+Generate all the sample sets and issue the queries in~\eqref{eq:batch} in one batch\;
+\ForEach{$i\in X$}{
+ Form $\widehat g_i,\widehat g_i^\dagger$ from the replies and compute both tables by~\eqref{eq:next}--\eqref{eq:reserve}\;
+ Choose $b_i$ minimizing $\max\{B(\widehat g_i,b),B(\widehat g_i^\dagger,b^\dagger)\}$, breaking ties in a fixed order starting with $(+,0)$\;
+}
+Draw a single $j$ uniformly from $\{0,\ldots,J-1\}$\;
+\Return the set obtained by including each $i$ independently with the probability prescribed by $b_i$ at $j$\;
+\end{algorithm}
+
+For example, if an element has a constant positive marginal $a$, the two tables are constant $a$ and $-a$. Raising at every pivot makes the two costs $0$ and $-2a$. This is optimal for that element since its first cost is always nonnegative. The need for a threshold becomes more apparent when the marginal changes sign within the pivot range.

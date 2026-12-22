@@ -1,0 +1,41 @@
+\subsection{Related Work}\label{sec:related}
+
+\paragraph{Which sets can we return?}
+If we query polynomially many sets in parallel and return the best one, we cannot improve on the $1/4$ guarantee of a uniform random set by any constant~\cite{FMV}. To see the obstruction, take a complete directed bipartite graph with a uniformly random balanced bipartition and all arcs going from left to right. A fixed set containing a fraction $p$ of the vertices typically cuts a fraction close to $p(1-p)$ of the arcs. With high probability this holds simultaneously for every query. Yet singleton queries identify the entire left side, which cuts \emph{all} the arcs. Even this simple example distinguishes finding a good query from finding a good answer.
+
+The deterministic version of the first task asks for a \emph{universal family} of sets. For every objective, some member of the family must have high value. Chekuri, Ueltzen and Vondr\'ak~\cite{CUV} gave a family of subpolynomial size with guarantee $\Omega(\log\log n/\log n)$. Adamczyk, Ueltzen and Vondr\'ak~\cite{AUV} obtained $1/4-\eps$ with a polynomial-size family for every fixed $\eps>0$. The restriction to returning a member of the family is essential to the matching upper bound.
+
+\paragraph{What do we learn from marginal values?}
+Feige, Mirrokni and Vondr\'ak~\cite[Theorem~2.6]{FMV} gave a one-round $(1/3-o(1))$-approximation. For a uniform random set $R$, they estimate
+\[
+ \omega_i=\E\big[f(R\cup\{i\})-f(R\setminus\{i\})\big].
+\]
+With probability $1/9$ they return the elements with positive estimates, and otherwise they return a uniform random set. In the notation of Section~\ref{sec:algorithm}, $\omega_i$ is exactly $g_i(1/2)$. Our algorithm estimates the same quantity at many densities. Its decision for $i$ depends on how the marginal changes with the density and on a pivot shared by all the elements.
+
+A different way to obtain one marginal per element is to expose a random permutation. Write $P_j$ for its first $j$ elements and $a_j=f(P_j)-f(P_{j-1})$. Iyer, Jegelka and Bilmes~\cite[Section~6.1]{IJB} analyzed the rule that selects the elements with $a_j>0$ and proved a $1/4$ guarantee. If $S$ is the resulting set, diminishing returns gives the familiar chain lower bound~\cite{Lovasz}
+\[
+ f(S)\ \ge\ f(\varnothing)+\sum_{j=1}^n\max\{a_j,0\}.
+\]
+Indeed, adding the $j$th element to $S\cap P_{j-1}$ gains at least $a_j$. All the $P_j$ can be queried in advance. The random greedy algorithm of Buchbinder et al.~\cite{BFNS14} for a cardinality constraint evaluates marginals at a solution that depends on earlier answers.
+
+Our earlier analysis~\cite{GGPS} shows that the expected value of the right-hand side is at least $(\sqrt{2}-1)\OPT$. Independently, Hajiaghayi~\cite{Haj} obtained the same bound in work on fully dynamic maximization. He also showed that this guarantee is tight for the quantity on the right, even if we take the best of polynomially many independent permutations. The value of $S$ can exceed what the chain certifies.
+
+\paragraph{How many rounds are needed to approach $1/2$?}
+With unrestricted adaptivity, randomized local search~\cite{FMV}, simulated annealing~\cite{OV} and structural continuous greedy~\cite{FNS} gave successively better guarantees before randomized double greedy~\cite{BFNS} reached $1/2$. On the deterministic side, Dobzinski and Mor~\cite{DM} obtained $2/5-\eps$ by recursive local search, and Buchbinder and Feldman~\cite{BF} achieved $1/2$ by derandomizing double greedy.
+
+Pan et al.~\cite{Pan} studied how to execute double greedy in parallel. In the round model, Chen, Feldman and Karbasi~\cite{CFK} and Ene, Nguyen and Vladu~\cite{ENV} obtained $1/2-\eps$ in $O(\eps^{-1}\log(1/\eps))$ rounds. Li, Liu and Vondr\'ak~\cite[Section~4]{LLV} removed the logarithmic factor and proved a useful refinement. If a uniform random set has expected value at most $(1/2-\gamma)\OPT$, then $O(\gamma^{-2})$ rounds suffice to achieve $(1/2+\Omega(\gamma^2))\OPT$. We return to this observation for our hard instances in Section~\ref{sec:conclusion}.
+
+For monotone maximization under a cardinality constraint, even a constant approximation requires $\Omega(\log n/\log\log n)$ rounds~\cite{BS}. For every fixed $\eps>0$, $O(\log n)$ rounds suffice for $1-1/e-\eps$~\cite{BRS,FMZ}. In our setting we can return all elements with positive prefix marginal, regardless of how many there are.
+
+\paragraph{Oblivious algorithms for directed cuts.}
+For a loopless weighted digraph, let $d_i^+$ and $d_i^-$ denote the weighted out-degree and in-degree of $i$. If every other vertex is present independently with probability $p$, the expected gain from including $i$ is
+\[
+ (1-p)d_i^+-p d_i^-.
+\]
+When $d_i^++d_i^->0$, this linear function vanishes at $p=(1+b_i)/2$, where $b_i=(d_i^+-d_i^-)/(d_i^++d_i^-)$ is the bias. The oblivious algorithms of Feige and Jozeph~\cite{FJ} include each vertex $i$ independently with probability $q(b_i)$ for a fixed function $q$. Singer~\cite{Singer} extended the analysis to Max-$k$AND. For Max-DiCut, Hwang, Singer and Velusamy~\cite{HSV} gave a ratio above $0.485$. They proved upper bounds of $0.4889$ for antisymmetric rules $q(-b)=1-q(b)$ and $0.4955$ for arbitrary $q$. The latter bound concerns independent decisions based on biases. The same numerical bound in~\cite{GGPS} applies to arbitrary one-round algorithms on general submodular functions. Our decisions are independent conditional on the estimated curves and the pivot. Averaging over the common pivot can correlate them.
+
+\paragraph{Hiding information from a batch.}
+One way to prove a round lower bound is to arrange the information in layers, so that learning one layer tells the algorithm which queries to ask next. This idea occurs in parallel convex optimization~\cite{Nem,BSconv,BJLLS,DG}, submodular minimization~\cite{BSmin,CCK,CGJS} and constrained maximization~\cite{BS,LLV}. In the unconstrained setting, Feige, Mirrokni and Vondr\'ak~\cite{FMV} hide a bipartition even from adaptive queries. Vondr\'ak~\cite{Vondrak} developed this approach into the symmetry gap framework. For a one-round lower bound we can afford to reveal a coarse partition in the answers, as in~\cite{GGPS}. The challenge is to bound the value of every set the algorithm can construct from that partition. Section~\ref{sec:hardness} does this by pairing labels with a common random summand.
+
+\paragraph{Organization.}
+We describe the algorithm in Section~\ref{sec:algorithm}. Sections~\ref{sec:comparison}--\ref{sec:performance} prove its guarantee. Section~\ref{sec:hardness} gives the lower bound. Appendix~\ref{sec:transport} proves the scalar inequality used in the threshold argument.

@@ -1,0 +1,20 @@
+name = "submodular-nonadaptive-lean"
+version = "0.1.0"
+defaultTargets = ["OneRound"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+pp.unicode.fun = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.30.0-rc1"
+
+[[lean_lib]]
+name = "OneRound"
+
+# Comparator builds the reference separately from the default proof library.
+[[lean_lib]]
+name = "Reference"

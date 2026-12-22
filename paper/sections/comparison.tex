@@ -1,0 +1,160 @@
+\section{Comparing the output with an optimum}\label{sec:comparison}
+
+Fix the rules $b_i$ before drawing the common pivot, and let $p^j$ be the vector of inclusion probabilities at $z_j$. The following bound explains the two costs of a rule. Which cost applies to $i$ depends on its membership in an optimum $O$. Both costs use the true marginal curves, even when we chose the rules using noisy estimates.
+
+\begin{proposition}\label{prop:master}
+For any choice of the rules, writing $C=X\setminus O$ and $M=f(O)$, we have
+\[
+ \frac1J\sum_{j=0}^{J-1} F(p^j)
+ \ \ge\ 2LM-L\left(\sum_{i\in O} B(g_i,b_i)
+               +\sum_{i\in C} B(g_i^\dagger,b_i^\dagger)\right).
+\]
+In particular, if both costs for each $i$ are at most $c_i$, the expected output value is at least $2LM-L\sum_i c_i$.
+\end{proposition}
+
+We first explain why the Bellman recursion can optimize separately for each element. We then show how the immediate term in $U_j$ lets us compare different points on the diagonal of the multilinear extension. This second step is needed even when the two costs in the proposition vanish.
+
+\subsection{A simultaneous bound for the omitted elements}
+
+Write $\mu_i(s)=\partial_i F(s\one)$, so $g_i(x)=\mu_i(t(x))$. We use two elementary consequences of diminishing returns. Each $\partial_i F$ is nonincreasing in every coordinate, since it is the expected marginal at a random set of the other elements and we can couple these sets by inclusion. Thus if $v\ge s\one$ and we increase the coordinates in $D$ by $a\ge0$, we have
+\begin{equation}\label{eq:raise-cost}
+ F(v+a\one_D)-F(v)\le a\sum_{i\in D}\mu_i(s)
+\end{equation}
+whenever the vectors are feasible. If $v+a\one_D\le s\one$, the reverse inequality holds. Both follow by changing the coordinates one at a time. Moreover, $F$ is concave on every segment with comparable endpoints, since its directional derivative along any nonnegative direction is nonincreasing.
+
+For $T\subseteq O$ put
+\[
+ H_T(s,y)=F\big(\one_{O\setminus T}+s\one_T+y\one_C\big).
+\]
+Think of $T$ as the elements of $O$ still waiting to be raised to one. In particular $H_\varnothing(s,y)\ge (1-y)M$ by concavity between $\one_O$ and $\one$ and nonnegativity at $\one$.
+
+\begin{lemma}\label{lem:joint}
+For every $0\le\ell\le 2N$ and every $T\subseteq O$, at $s=t(x_\ell)$ we have
+\begin{equation}\label{eq:joint}
+ (1-s)M \le H_T(s,s)+(1-s)\sum_{i\in T} V_\ell(g_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We use backward induction on $\ell$. At $\ell=2N$ the table entries are $\mu_i(s)$. Raising $T$ to one costs at most $(1-s)\sum_{i\in T}\mu_i(s)$ by~\eqref{eq:raise-cost}, which proves the claim.
+
+Suppose $\ell<2N$ and put $u=t(x_{\ell+1})$. At the upper endpoint of the interval we claim that
+\begin{equation}\label{eq:record-top}
+ (1-u)M\le H_T(s,u)+(1-s)\sum_{i\in T} A_\ell(g_i)
+ \qquad\text{for every }T\subseteq O.
+\end{equation}
+Indeed, the induction hypothesis uses $H_T(u,u)$, which exceeds $H_T(s,u)$ by at most $(u-s)\sum_{i\in T}\mu_i(s)$. The definition of $A_\ell$ gives
+\[
+ (1-s)A_\ell(g_i)=(u-s)\mu_i(s)+(1-u)V_{\ell+1}(g_i),
+\]
+since $(u-s)/(1-s)=\Delta/(h-x_\ell)$.
+
+For each $i\in O$ choose any minimizing index $a_i$ in the recursion for $V_\ell(g_i)$. Set $s_i=t(y_{a_i})\le s$ and let $w_i$ be the affine function with
+\[
+ w_i(s_i)=\mu_i(s_i),\qquad w_i(u)=A_\ell(g_i).
+\]
+The coefficient of $\mu_i(s_i)$ in $w_i(s)$ equals $(u-s)/(u-s_i)=\Delta/(x_{\ell+1}-y_{a_i})$, so $w_i(s)=V_\ell(g_i)$.
+
+\input{sections/intervals}
+
+The crucial point is that we can use all these different minimizing indices simultaneously, as illustrated in Figure~\ref{fig:joint}. In fact, for $0\le y\le u$ such that $y\ge s_i$ for all $i\in T$,
+\begin{equation}\label{eq:live-lines}
+ (1-y)M\le H_T(s,y)+(1-s)\sum_{i\in T} w_i(y).
+\end{equation}
+We prove this by induction on $|T|$. The empty case follows from the bound on $H_\varnothing$. Otherwise choose $i\in T$ with $s_i$ largest. At $y=s_i$ the induction hypothesis applies to $T\setminus\{i\}$, and
+\[
+ H_{T\setminus\{i\}}(s,s_i)-H_T(s,s_i)
+ \le (1-s)\mu_i(s_i)=(1-s)w_i(s_i)
+\]
+by~\eqref{eq:raise-cost}. This proves~\eqref{eq:live-lines} at $s_i$. At $u$ the desired bound is~\eqref{eq:record-top}. Between these endpoints the right side of~\eqref{eq:live-lines} is concave in $y$ and the left side is affine. This completes the inner induction. Taking $y=s$ proves~\eqref{eq:joint}.
+\end{proof}
+
+\subsection{The immediate term and the diagonal}
+
+Fix a midpoint $z=z_j$, put $s=t(z)$ and $u=s+L$, and write
+\[
+ P(s)=F(s\one),\qquad Q(s)=\frac{P(s)}{s(1-s)},\qquad
+ \Gamma(s)=s(1-s-L).
+\]
+All the probabilities $s-L,s,u$ lie strictly between zero and one. Suppose first that we raise exactly the coordinates in $O\setminus T$ by $L$, giving the vector $v=s\one+L\one_{O\setminus T}$. Interpolate from $s\one$ to the vector defining $H_T(s,s)$ with weight $L/(1-s)$. Lemma~\ref{lem:joint} gives
+\begin{equation}\label{eq:table-move}
+ F(v)+L\sum_{i\in T}V_{2j+1}(g_i)\ge LM+\Gamma(s)Q(s).
+\end{equation}
+
+There is another estimate with considerable freedom in its diagonal term. Write $G(a,b)=F(a\one_O+b\one_C)$. For every $s\le w\le u$, concavity gives
+\begin{align*}
+ G(u,w)&\ge \frac{1-u}{1-w}P(w)+\frac{u-w}{1-w}G(1,w)
+       \ge w(1-u)Q(w)+(u-w)M,\\
+ G(u,s)&\ge \frac{s}{w}G(u,w)+\left(1-\frac{s}{w}\right)G(u,0)
+       \ge \Gamma(s)Q(w)+LM.
+\end{align*}
+Here $G(1,w)\ge(1-w)M$ and $G(u,0)\ge uM$ follow by interpolating from $\one_O$ towards $\one$ and $\mathbf 0$, respectively. To get from $v$ to the vector defining $G(u,s)$, we only have to raise $T$ by $L$. Thus
+\begin{equation}\label{eq:imm-move}
+ F(v)+L\sum_{i\in T}g_i(z)\ge LM+\Gamma(s)Q(w).
+\end{equation}
+Combining~\eqref{eq:table-move} and~\eqref{eq:imm-move} with weights $1-\lambda(z)$ and $\lambda(z)$ recovers exactly the charges $U_j(g_i)$ on the left. On the right we get
+\begin{equation}\label{eq:diag-move}
+ LM+\Gamma(s)Q(s)+\lambda(z)\Gamma(s)\big(Q(w)-Q(s)\big).
+\end{equation}
+
+To see how to choose $w$, consider adding the two directions of motion. The reflected pivot has probability $1-s$, and the two diagonal coefficients sum to
+\[
+ \Gamma(s)+\Gamma(1-s)=s(1-s)+W(z),\qquad
+ W(z)=s(1-s)-L=L^2\left(\frac1{12}-(z-\tfrac12)^2\right).
+\]
+The last equality uses $L^2+12L=3$. The first term $s(1-s)$ will cancel the original diagonal value $P(s)$. The remaining coefficient $W$ averages to zero on $[0,1]$, but it multiplies the varying quantity $Q(s)$. We use the freedom in~\eqref{eq:diag-move} to replace $Q(s)$ in this remaining term by a fixed value on each side.
+
+Assign to the upward direction the weight
+\[
+ \omega(z)=
+ \begin{cases}
+   W(z)/2 &\text{if } W(z)>0,\\
+   W(z) &\text{if } W(z)\le0\text{ and }z\ge1/2,\\
+   0 &\text{otherwise}.
+ \end{cases}
+\]
+Then $\omega(z)+\omega(1-z)=W(z)$. Let $q$ be the maximum of $Q(t(y))$ over
+\[
+ \big(\{z_0,\ldots,z_{J-1}\}\cup\{1\}\big)
+ \cap\{y\in[1/2,1]:W(y)\le0\}.
+\]
+Including $1$ ensures that this set is nonempty even for a single pivot. We claim that we can choose $w\in[s,u]$ so the expression in~\eqref{eq:diag-move} is at least
+\begin{equation}\label{eq:diag-replace}
+ LM+\big(\Gamma(s)-\omega(z)\big)Q(s)+\omega(z)q.
+\end{equation}
+When $W(z)\le0$, take $w=s$. Indeed, a negative weight only occurs on the upper tail where $Q(s)\le q$. The same choice works when $W(z)>0$ and $Q(s)\ge q$.
+
+In the remaining case, choose a maximizing $y$ in the definition of $q$. Since $W(z)>0$ and $y$ is in the upper tail, $z\le y\le z+1$. Hence $w=t(y)$ belongs to $[s,u]$. It suffices to check $\lambda(z)\Gamma(s)\ge W(z)/2$. We have $0.21<z<0.79$ by the formula for $W$, so $\lambda(z)=0.021$. For $a=s-1/2$,
+\[
+ 0.04\Gamma(s)-W(z)=0.96a^2-0.04La+0.98L-0.24>0,
+\]
+where the last inequality follows by completing the square and using $0.24499<L<0.245$. This proves~\eqref{eq:diag-replace} in all cases.
+
+\subsection{Adding the two directions}
+
+Let $R_j$ and $S_j$ be the disjoint sets of elements raised and lowered at $z_j$, respectively. Put $v^+=s\one+L\one_{R_j}$ and $v^-=s\one-L\one_{S_j}$. In the argument above use $T=O\setminus R_j$. The remaining elements to raise to obtain $v^+$ are in $C\cap R_j$. Since $v^+\le u\one$, their total gain is at least $L\sum_{i\in C\cap R_j}g_i(z+1)$. Thus
+\begin{align}
+ F(v^+)&+L\left(\sum_{i\in O\setminus R_j} U_j(g_i)
+                 -\sum_{i\in C\cap R_j} g_i(z+1)\right)\notag\\
+ &\hspace{2em}\ge LM+\big(\Gamma(s)-\omega(z)\big)Q(s)+\omega(z)q.
+ \label{eq:up-direction}
+\end{align}
+
+Apply~\eqref{eq:up-direction} also to $f^\dagger(A)=f(X\setminus A)$, with optimum $C$, rules $b_i^\dagger$, and index $j'=J-1-j$. Its multilinear extension is $F^\dagger(p)=F(\one-p)$, its curves are $g_i^\dagger$, and its pivot is $1-z$. In this application the elements raised are $S_j$, the value is $F(v^-)$, and $Q^\dagger(1-s)=Q(s)$. Write $q^\dagger$ for the corresponding upper-tail maximum.
+
+For $i\in O$, the two charges together are $U_j(g_i)$ if $i$ was omitted from $R_j$, plus $-g_i^\dagger(2-z)=g_i(z-1)$ if it belongs to $S_j$. These are exactly the terms of $B_j(g_i,b_i)$. For $i\in C$ the same calculation with the roles reversed gives $B_{j'}(g_i^\dagger,b_i^\dagger)$. Finally,
+\[
+ F(v^+)+F(v^-)\le P(s)+F(p^j),
+\]
+since raising $R_j$ from $v^-$ gives at least as much gain as raising it from $s\one$. Adding the two inequalities cancels $P(s)$ and gives
+\begin{align*}
+ F(p^j)+L\left(\sum_{i\in O}B_j(g_i,b_i)
+             +\sum_{i\in C}B_{j'}(g_i^\dagger,b_i^\dagger)\right)
+ \ \ge\ 2LM+\omega(z)q+\omega(1-z)q^\dagger.
+\end{align*}
+By reflection of the grid,
+\[
+ \frac1J\sum_j\omega(z_j)=\frac1{2J}\sum_jW(z_j)\ge0.
+\]
+Indeed, the midpoint value of a concave quadratic bounds its interval average from above, and $\int_0^1 W(z)\,dz=0$. Both $q$ and $q^\dagger$ are nonnegative. Averaging over $j$ proves Proposition~\ref{prop:master}.
+

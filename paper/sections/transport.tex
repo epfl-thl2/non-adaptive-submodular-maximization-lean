@@ -1,0 +1,345 @@
+\section{The scalar comparison}\label{sec:transport}
+
+The two columns charge the same marginal curve in opposite directions.
+We show how to compare their integrals using only the local slope
+inequalities. The argument works even for a curve that changes sign many
+times.
+
+Recall that $L=\sqrt{39}-6$, $k=(1-L)/(2L)$ and $h=k+1$. We will use
+$k>1.54$ and $h>2.54$, which follow from $0<L<0.245$. Write
+$\lambda(x)=\max\{0,\min\{0.021,2.1(0.8-x)\}\}$. All decimals in the
+proof represent exact rationals.
+
+\begin{theorem}[Scalar comparison]\label{thm:transport}
+Let $g,v,d$ be continuous on $[-1/2,2]$, $[0,2]$ and $[-1/2,1]$,
+respectively. Suppose $v\le g$ and $g\le d$ on the respective domains
+of $v$ and $d$. Except at finitely many interior points of their domains,
+suppose $v$ and $d$ are differentiable and satisfy
+\begin{align}
+ v(x)-g(y)&\le (x-y)\left(v'(x)+\frac{g(x)-v(x)}{h-x}\right)
+       &&(-1/2\le y\le x),\label{eq:trans-up}\\
+ g(y)-d(x)&\le (y-x)\left(d'(x)+\frac{d(x)-g(x)}{k+x}\right)
+       &&(x\le y\le 1).\label{eq:trans-down}
+\end{align}
+Define
+\[
+ U(x)=v(x)+\lambda(x)(g(x)-v(x)),\qquad
+ D(x)=d(x)+\lambda(1-x)(g(x)-d(x)).
+\]
+Then, for every $c\in[0,1]$,
+\begin{equation}\label{eq:trans-goal}
+ (1+c)\int_c^1 U(x)\,dx
+ \ \le\ (1-c)\left(\int_0^1 D(x)\,dx+\int_1^{1+c}g(x)\,dx\right).
+\end{equation}
+\end{theorem}
+
+The case $c=1$ is immediate. Fix $0\le c<1$, put $s=(1-c)^{-2}$,
+and abbreviate $I=\int_0^1 D(x)\,dx$. We prove two inequalities,
+\begin{align}
+ s\int_c^1 U(x)\,dx
+    &\le I+\bigl(s(1-c)-1\bigr)v(1),\label{eq:trans-inside}\\
+ (c+c^2)v(1)
+    &\le \int_1^{1+c}g(x)\,dx+c^2 I.\label{eq:trans-tail}
+\end{align}
+To see the role of the normalization, think of density $s$ on $[c,1]$.
+Its mass exceeds one by $s(1-c)-1$, but its first moment about the
+right endpoint satisfies
+$\int_c^1 (1-x)s\,dx=1/2$, exactly as for the uniform distribution
+on $[0,1]$. This lets us account for all the excess mass at~$1$ in
+\eqref{eq:trans-inside}. We then use the interval $[1,1+c]$ to pay
+for this endpoint term in \eqref{eq:trans-tail}.
+
+\subsection{Integrating the local inequalities}
+
+Fix an interval $[a,b]$. We use densities $S,w\ge0$ and a nonnegative
+continuous function $H$ which records how much mass crosses a point of
+the interval. All densities below are piecewise continuous with finitely
+many pieces. The differential equations for $H$ are required only in the
+interior of each piece. We write $[F]_a^b=F(b)-F(a)$.
+
+\begin{lemma}\label{lem:trans-balance}
+Let $m$ and $G$ be the averages of $y$ and $g(y)$, respectively, under
+the same probability distribution.
+\begin{itemize}
+\item Suppose $[a,b]\subseteq[0,2]$ and the distribution is supported
+on $[-1/2,a]$. If
+\[
+ H'=S-w-\frac{H}{x-m},
+ \qquad 0\le H(x)\le(h-x)\bigl(w(x)-S(x)\lambda(x)\bigr),
+\]
+then
+\begin{equation}\label{eq:trans-asc}
+ \int_a^b\!\left(S(x)(U(x)-G)-w(x)(g(x)-G)\right)dx
+ \le [H(v-G)]_a^b .
+\end{equation}
+\item Suppose $[a,b]\subseteq[-1/2,1]$ and the distribution is supported
+on $[b,1]$. If
+\[
+ H'=w-S+\frac{H}{m-x},
+ \qquad 0\le H(x)\le(k+x)\bigl(w(x)-S(x)\lambda(1-x)\bigr),
+\]
+then
+\begin{equation}\label{eq:trans-desc}
+ \int_a^b\!\left(w(x)(g(x)-G)-S(x)(D(x)-G)\right)dx
+ \le [H(d-G)]_a^b .
+\end{equation}
+\end{itemize}
+\end{lemma}
+\begin{proof}
+At a regular point $x\in(a,b)$, averaging \eqref{eq:trans-up} gives
+\[
+ \frac{v(x)-G}{x-m}\le v'(x)+\frac{g(x)-v(x)}{h-x}.
+\]
+Thus, suppressing the argument $x$,
+\begin{align*}
+ (H(v-G))'
+ &=(S-w)(v-G)+H\left(v'-\frac{v-G}{x-m}\right)\\
+ &\ge (S-w)(v-G)-(w-S\lambda(x))(g-v)\\
+ &=S(U-G)-w(g-G).
+\end{align*}
+The inequality uses $g-v\ge0$ and the upper bound on $H$. Likewise,
+averaging \eqref{eq:trans-down} gives
+$(G-d)/(m-x)\le d'+(d-g)/(k+x)$. Hence
+\begin{align*}
+ (H(d-G))'
+ &=(w-S)(d-G)+H\left(d'-\frac{G-d}{m-x}\right)\\
+ &\ge (w-S)(d-G)-(w-S\lambda(1-x))(d-g)\\
+ &=w(g-G)-S(D-G).
+\end{align*}
+In either case subtract the integral of the last line from the product
+on the left. The resulting function is continuous and has nonnegative
+derivative away from a finite set. Applying the mean value theorem
+between successive exceptional points proves the claim.
+\end{proof}
+
+One bound will be useful each time we apply \eqref{eq:trans-desc} on
+the pivot interval. For $0\le x\le1$,
+\begin{equation}\label{eq:trans-cap}
+ \frac38(1-x)\le(k+x)\bigl(1/4-\lambda(1-x)\bigr).
+\end{equation}
+Indeed, for $x\le0.2$ the reserve vanishes and $k/4>3/8$. For
+$x\ge0.2$ the right hand side is at least $1.74(1/4-0.021)>3/8$.
+
+\subsection{An intermediate distribution on the pivot interval}
+
+To prove \eqref{eq:trans-inside} we construct a probability distribution
+$\mu$ of mean $1/2$ on $[0,1]$. We will bound the left hand side by
+$\int g\,d\mu$ plus the endpoint term, and then show $\int g\,d\mu\le I$.
+The reason for introducing $\mu$ is that each application of
+Lemma~\ref{lem:trans-balance} puts a lower bound on the density $w$.
+We need a density which can accommodate both applications.
+
+Put
+\[
+ \rho=\begin{cases}0.021& c\le0.8,\\ 0&c>0.8,\end{cases}
+ \qquad \sigma=\max\{1/2,\,0.325(1+c)\}.
+\]
+The density of the continuous part of $\mu$ is
+\begin{equation}\label{eq:trans-w}
+ w(x)=\begin{cases}
+ 1/4 & 0\le x<c,\\
+ 1/4+s\rho+s\sigma(x-c)& c\le x\le1 .
+ \end{cases}
+\end{equation}
+The constant $1/4$ suffices for the downward bound \eqref{eq:trans-cap}.
+The term $s\rho$ covers the upward reserve, and the linear term covers
+the increasing mass that crosses points to the right of $c$.
+
+To choose the endpoint atoms $p_0,p_1$, integrate \eqref{eq:trans-w}
+using $s(1-c)^2=1$. We obtain
+\begin{align*}
+ \int_0^1 w(x)\,dx &= \frac14+s\rho(1-c)+\frac{\sigma}{2},\\
+ \int_0^1 x w(x)\,dx &= \frac18+\frac{s\rho(1-c^2)}2
+                           +\frac{\sigma(2+c)}6 .
+\end{align*}
+Thus the required mass and mean are obtained by setting
+\[
+ p_0=\frac38-\frac{\rho}{2}-\frac{\sigma(1-c)}6,
+ \qquad
+ p_1=\frac38-\frac{s\rho(1-c^2)}2-\frac{\sigma(2+c)}6 .
+\]
+Both are positive. For $p_0$ this follows from $\sigma\le0.65$ and
+$\rho\le0.021$. For $p_1$, when $c\le0.8$, we have
+$s\rho(1-c^2)/2=\rho(1+c)/(2(1-c))\le0.0945$ and $\sigma\le0.585$.
+The sum subtracted from $3/8$ is at most
+$0.0945+0.585\cdot2.8/6<3/8$. When $c>0.8$, this sum is at most
+$0.65\cdot3/6$.
+
+\begin{lemma}\label{lem:trans-forward}
+The distribution $\mu$ satisfies
+\[
+ s\int_c^1 U(x)\,dx\le\int g\,d\mu+\bigl(s(1-c)-1\bigr)v(1).
+\]
+\end{lemma}
+\begin{proof}
+In \eqref{eq:trans-asc} use $[a,b]=[c,1]$ and $S=s$. For the
+distribution of $y$, normalize the restriction of $\mu$ to $[0,c]$.
+Its mass before normalization is $M=p_0+c/4>0$ and its averages satisfy
+\[
+ Mm=c^2/8,\qquad MG=p_0g(0)+\frac14\int_0^c g(y)\,dy .
+\]
+In particular $0\le m\le c$. Multiplying the required differential
+equation by $x-m$ suggests the choice
+\[
+ H(c)=0,\qquad H(x)=\frac{\int_c^x (y-m)(s-w(y))\,dy}{x-m}
+       \quad(c<x\le1).
+\]
+We have $0\le w\le s$ on $[c,1]$, since $s\ge1$ and
+$1/4+0.021+0.65<1$. Dropping $w$ from the numerator gives
+\begin{align*}
+ 0\le H(x)&\le s(x-c)\left(1-\frac{x-c}{2(x-m)}\right)
+             \le s(x-c)\left(1-\frac{x-c}{2}\right).
+\end{align*}
+This also proves continuity at $c$, including the case $m=c$.
+Since $\lambda(x)\le\rho$ for $x\ge c$, the bound on $H$ in
+Lemma~\ref{lem:trans-balance} follows once we check that
+\[
+ 1-\frac{x-c}2\le(h-x)\sigma .
+\]
+The difference of the right and left sides is nonincreasing in $x$,
+as $\sigma\ge1/2$. At $x=1$ the inequality follows from
+$k\sigma\ge 1.54\cdot0.325(1+c)\ge(1+c)/2$.
+
+It remains to evaluate the endpoint term. The integral of $y-m$
+against $\mu$ on $[0,c]$ is zero. Consequently
+\begin{align*}
+ (1-m)H(1)
+ &=s(1-c)(1-m)-\tfrac12
+       -\bigl(\tfrac12-m-p_1(1-m)\bigr)\\
+ &=(1-m)\bigl(s(1-c)-1+p_1\bigr).
+\end{align*}
+Now \eqref{eq:trans-asc} gives
+\[
+ s\int_c^1 U(x)\,dx\le
+ \int_c^1 w(x)g(x)\,dx+MG+H(1)v(1),
+\]
+since $s(1-c)-\int_c^1w(x)\,dx-H(1)=M$. Using $v(1)\le g(1)$
+for the term of mass $p_1$ proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:trans-backward}
+The same distribution satisfies $\int g\,d\mu\le I$.
+\end{lemma}
+\begin{proof}
+Compare $\mu$ with the uniform distribution. The density $w$ is
+nondecreasing, so there is a point $b\in[c,1]$ with $1/4\le w\le1$
+on $(0,b)$ and $w\ge1$ on $(b,1)$. We allow $b=c$ or $b=1$.
+Collect the excess mass to the right of $b$ in the measure
+\[
+ \nu=p_1\delta_1+(w(y)-1)\mathbf{1}_{(b,1)}(y)\,dy.
+\]
+Its mass $P$ is positive. Use the probability distribution $\nu/P$
+in \eqref{eq:trans-desc}, writing $m,G$ for its averages. Then
+$b\le m\le1$ and $m>0$. By equality of the total masses and first
+moments of $\mu$ and the uniform distribution,
+\begin{equation}\label{eq:trans-deficit}
+ \int_0^b(1-w(y))\,dy=P+p_0,\qquad
+ \int_0^b y(1-w(y))\,dy=Pm .
+\end{equation}
+
+Use $S=1$ on $[0,b]$ and solve the downward equation from right to left,
+\[
+ H(b)=0,\qquad H(x)=\frac{\int_x^b (m-y)(1-w(y))\,dy}{m-x}
+      \quad(0\le x<b).
+\]
+Differentiating on either side of $c$ gives $H'=w-1+H/(m-x)$.
+Since $0\le1-w\le3/4$ in the integral,
+\[
+ 0\le H(x)\le \frac38\frac{(m-x)^2-(m-b)^2}{m-x}
+       \le\frac38(m-x)\le\frac38(1-x).
+\]
+In particular $H$ extends continuously to $b$, also when $b=m$.
+The upper bound on $H$ in Lemma~\ref{lem:trans-balance} follows from
+\eqref{eq:trans-cap} and
+$w\ge1/4$. At the origin \eqref{eq:trans-deficit} gives
+$mH(0)=m(P+p_0)-Pm=mp_0$.
+
+Substituting into \eqref{eq:trans-desc} and collecting the terms in $G$
+now yields
+\[
+ \int_0^b w(x)g(x)\,dx+p_0d(0)+PG\le\int_0^b D(x)\,dx .
+\]
+Here $PG=\int g\,d\nu$ accounts for precisely the excess on the right.
+We can replace $d(0)$ by $g(0)$ and add
+$\int_b^1 g(x)\,dx\le\int_b^1D(x)\,dx$ to obtain the claimed bound.
+\end{proof}
+
+Combining Lemmas~\ref{lem:trans-forward} and~\ref{lem:trans-backward}
+gives \eqref{eq:trans-inside}.
+
+\subsection{Paying for the endpoint}
+
+We still have to account for the residual multiple of $v(1)$.
+The downward inequality extends to $-1/2$, so we can use part of the
+mass to the left of the pivot interval. The following auxiliary
+distribution has a convenient mean after the atom at $1$ is removed.
+
+\begin{lemma}\label{lem:trans-tail-dist}
+We have
+\[
+ \frac7{48}g(-1/2)+\frac14\int_{-1/2}^1 g(x)\,dx
+       +\frac{23}{48}g(1)\le I .
+\]
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:trans-desc} on $[-1/2,1]$ with the point mass at $1$,
+so $m=1$ and $G=g(1)$. Take $w=1/4$ throughout, $S=1$ on $[0,1]$
+and $S=0$ to its left. Solving from the right gives
+\[
+ H(x)=\begin{cases}
+ \displaystyle\frac{3/8+x/4-x^2/8}{1-x} & -1/2\le x<0,\\[4pt]
+ \displaystyle\frac38(1-x) & 0\le x\le1.
+ \end{cases}
+\]
+The two pieces agree at zero and satisfy $H'=1/4-S+H/(1-x)$.
+For $x\ge0$ the required bound follows from \eqref{eq:trans-cap}.
+For $-1/2\le x\le0$ the numerator is positive and
+\[
+ \frac{(k+x)(1-x)}4-\left(\frac38+\frac{x}4-\frac{x^2}8\right)
+   =\frac{k}4-\frac38-\frac{x(2k+x)}8>0.
+\]
+Thus $0\le H(x)\le(k+x)/4$ on this part. Since $H(-1/2)=7/48$ and
+$H(1)=0$, \eqref{eq:trans-desc} gives
+\[
+ \frac14\int_{-1/2}^1 g(x)\,dx+\frac7{48}d(-1/2)
+ +\left(1-\frac38-\frac7{48}\right)g(1)\le I .
+\]
+Use $g(-1/2)\le d(-1/2)$ to finish.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:transport}]
+Remove the atom at $1$ from the distribution in
+Lemma~\ref{lem:trans-tail-dist}. The remaining mass is $25/48$ and
+its first moment is $1/48$. Normalizing gives the averages
+\[
+ m=\frac1{25},\qquad
+ G=\frac{7g(-1/2)+12\int_{-1/2}^1 g(x)\,dx}{25}.
+\]
+Use these in \eqref{eq:trans-asc} on $[1,1+c]$, with $S=0$, $w=1$,
+and
+\[
+ H(x)=\frac{(1+c-m)^2-(x-m)^2}{2(x-m)} .
+\]
+This function is nonnegative, vanishes at $1+c$, and has derivative
+$-1-H(x)/(x-m)$. In particular $H(x)+x$ is nonincreasing. Hence
+\[
+ H(x)+x\le H(1)+1=1+c+\frac{25}{48}c^2
+       \le 2+\frac{25}{48}<h .
+\]
+Equation~\eqref{eq:trans-asc} therefore gives
+\[
+ \left(c+\frac{25}{48}c^2\right)v(1)
+ \le \int_1^{1+c}g(x)\,dx+\frac{25}{48}c^2G .
+\]
+Adding $\frac{23}{48}c^2v(1)\le\frac{23}{48}c^2g(1)$ and using
+Lemma~\ref{lem:trans-tail-dist} proves \eqref{eq:trans-tail}.
+
+Finally multiply \eqref{eq:trans-inside} by $1-c^2$. The coefficient of
+$v(1)$ becomes $(1-c^2)(s(1-c)-1)=c+c^2$, which is exactly the
+coefficient in \eqref{eq:trans-tail}. Substitution yields
+\[
+ \frac{1+c}{1-c}\int_c^1 U(x)\,dx
+ \le (1-c^2)I+\int_1^{1+c}g(x)\,dx+c^2 I.
+\]
+Multiplying by $1-c$ gives \eqref{eq:trans-goal}.
+\end{proof}

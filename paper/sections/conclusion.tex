@@ -1,0 +1,22 @@
+\section{The sharp threshold}\label{sec:conclusion}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:performance} gives the first assertion, and Section~\ref{sec:hardness} gives the second. For any fixed $r<r_*$ choose $\eps=r_*-r$. The first assertion then gives a query bound polynomial in $n$ for ratio $r$. Conversely, for $r>r_*$ take $\eps=r-r_*$. Every fixed polynomial is eventually smaller than $\exp(cn)$ for the resulting $c>0$, so the second assertion rules out ratio $r$. This proves the supremum claim.
+\end{proof}
+
+\par\penalty-200
+\begin{samepage}
+\paragraph{What changes with more rounds?}
+The hard instances illustrate the result of Li, Liu and Vondr\'ak~\cite[Theorem~4.1]{LLV}. Fix the permutations $A,P$ in~\eqref{eq:lb-oracle} and let $R$ be a uniform random set. Each coordinate of $y=\Pi x(R)$ is a nonnegative linear combination of independent uniform signs. Thus $\E y_i=0$ and $\E[y_i y_{p(i)}]\ge0$, since only products of a sign with itself contribute to the expectation. By~\eqref{eq:lb-base} and Lemmas~\ref{lem:lb-mask} and~\ref{lem:lb-valid},
+\[
+ \frac{\E f_{A,P}(R)}{\OPT}
+ \ \le\ \frac{1+5\delta}{2+L/3}
+ \ <\ 0.49\qquad\text{for }\delta\le 10^{-3}.
+\]
+Consequently, a constant number of rounds suffices to beat $1/2$ on every such instance. The restriction to one round is essential for this family.
+\end{samepage}
+
+\paragraph{Query complexity.}
+The proof leaves open whether a single polynomial-query algorithm attains $r_*$ exactly. Even for fixed $\eps>0$, how many queries suffice for $r_*-\eps$? Li, Feldman, Kazemi and Karbasi~\cite{LFKK} showed that any constant improvement over $1/4$ requires $\Omega(n/\log n)$ queries, even with adaptivity. The prefix algorithm uses $n+1$ queries for $\sqrt{2}-1$. Can one approach $r_*$ with a nearly linear number of queries in one round?
+
+\paragraph{Formal verification.}
+Lyu~\cite{Lyu} formalized the greedy approximation guarantee for monotone maximization under a cardinality constraint in Isabelle/HOL. We formalized Theorem~\ref{thm:main} in Lean~4~\cite{Lean} using Mathlib~\cite{Mathlib}. The declaration \code{OneRound.tight\_guarantee} includes the guarantee for every real $\eps>0$, a uniform polynomial query bound, the worst-case lower bound, the common finite hard distribution and the least-upper-bound statement. Its constructive part counts exact real operations. It makes no bit-complexity claim. Lean's kernel checked the proof of both bounds. The comparison with multi-round algorithms above is separate from the formal theorem.
